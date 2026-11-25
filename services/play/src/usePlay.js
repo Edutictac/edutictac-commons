@@ -1,7 +1,7 @@
 import {ref,reactive,computed,onMounted,onBeforeUnmount,nextTick} from 'vue';
 import {TYPES,CHILD_TYPES,TYPE_LABELS,newActivity,hydrate,serialize,validate,clone} from './model.js';
 import {commonsBridge} from './commons.js';
-import '../../portal/public/assets/language-preference.js';
+import '../public/language-preference.js';
 export function usePlay(){
  const base=location.pathname==='/play'||location.pathname.startsWith('/play/')?'/play':'';
  const DRAFT='edutictac-play-draft';

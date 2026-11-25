@@ -1,10 +1,11 @@
 data/
 __pycache__/
-
 **/.recall
-
 **/.git
-
 **/.env
-
 **/.env.*
+.venv/
+node_modules/
+tests/
+test-results/
+playwright-report/

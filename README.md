@@ -74,6 +74,11 @@ EduTicTac Play permet crear, previsualitzar i exportar activitats H5P. Les
 llicències i la compatibilitat amb Moodle/AULES estan documentades en
 [`docs/h5p-feasibility.md`](docs/h5p-feasibility.md).
 
+El desenvolupament de Play continua en el repositori independent
+[Edutictac/edutictac-play](https://github.com/Edutictac/edutictac-play).
+Commons conserva una còpia del servei amb revisió identificada; vegeu
+[services/play/README.md](services/play/README.md) per a actualitzar-la.
+
 Documentación complementaria de Play: [arquitectura](docs/architecture.md),
 [instalación](docs/installation.md), [desarrollo](docs/development.md),
 [tipos de actividad](docs/activity-types.md), [API](docs/api.md),
