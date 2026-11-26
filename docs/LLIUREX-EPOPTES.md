@@ -111,3 +111,19 @@ En obrir-lo en un equip LliureX amb Epoptes, l'alumnat entra i s'uneix a l'aula
 automàticament. L'enllaç només conté el codi de l'aula, no dades personals. Si
 el reconeixement falla, es pot entrar amb codi + PIN. La pàgina neteja el
 paràmetre `join` de la URL després d'usar-lo.
+
+## Desactivar i rollback
+
+Per a desactivar només l'accés de l'alumnat:
+
+1. Administració → **Accés de l'alumnat amb LliureX**.
+2. Desmarca **Permetre entrar amb la sessió de LliureX** i guarda.
+3. El portal torna a mostrar només codi + PIN. No s'esborren comptes,
+   identitats, resultats ni fitxers.
+
+No desinstales el pont si Quiosc l'utilitza: és compartit. Si cal tornar a una
+versió anterior del paquet o de les imatges, seguix el procediment general de
+rollback del stack (`make rollback-images BACKUP=...`) i conserva una còpia
+abans. En alpha no hi ha migració de dades que desfer; si el centre vol
+eliminar els comptes LliureX, fes-ho després de la còpia amb el procediment de
+la fitxa DPD.
