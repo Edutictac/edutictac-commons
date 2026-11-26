@@ -127,3 +127,35 @@ rollback del stack (`make rollback-images BACKUP=...`) i conserva una còpia
 abans. En alpha no hi ha migració de dades que desfer; si el centre vol
 eliminar els comptes LliureX, fes-ho després de la còpia amb el procediment de
 la fitxa DPD.
+
+## Prova d'integració en les VM — 26-11-2026
+
+S'ha provat el flux complet amb les dos VM de laboratori:
+
+- `lliurex-profesor` (192.168.122.15): Commons, servidor d'Epoptes i pont.
+- `lliurex-alumno` (192.168.122.213): client d'Epoptes en la sessió de
+  l'usuari `lliurex`.
+
+Per a la prova s'han copiat temporalment dins dels contenidors el codi i els
+actius nous (id-api, portal i admin). **No és una imatge publicada**: si es
+recrea un contenidor, torna a la imatge beta6.3. La base de dades ha migrat a
+la versió 7 i s'ha activat la funció per a la prova.
+
+Des de l'equip de l'alumnat, amb `curl`:
+
+1. `POST /api/auth/lliurex/epoptes` → `needs_group` i
+   `login_name=lliurex`.
+2. `POST /api/student/lliurex/join` amb el codi d'aula de prova `GHOTPX` →
+   identitat creada amb `auth_source=lliurex`.
+3. `GET /api/auth/me` → la mateixa identitat i `login_name=lliurex`.
+
+La IP d'origen era 192.168.122.213 i Epoptes la va mapejar al client correcte.
+L'usuari `lliurex` és un compte local de laboratori, no una ID real
+(`nomcogn1cogn2`); la prova amb una ID real només es pot fer dins de la xarxa
+d'un centre.
+
+El grup `hotpatch`/`GHOTPX`, el compte `lliurex` i la seua identitat són dades
+sintètiques de la prova. Per tornar la VM a la base neta, usa el procediment
+habitual de reset del laboratori. Les proves de navegador amb respostes
+simulades passen; la comprovació visual en el Firefox de l'alumnat queda
+pendent.

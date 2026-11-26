@@ -541,6 +541,12 @@ Criteri d'acceptació:
 
 Objectiu: validar el comportament real, no només amb simulacions.
 
+> Fet parcial (26-11-2026): flux complet provat en les dos VM amb un hotpatch
+> temporal dels contenidors: `needs_group` → unió a `GHOTPX` → `/api/auth/me`
+> amb `login_name=lliurex`. La imatge publicada continua sent beta6.3 i la
+> prova amb una ID real queda per al centre. Detall en
+> [LLIUREX-EPOPTES.md](LLIUREX-EPOPTES.md).
+
 Tasques:
 
 - Dues màquines o VMs en la mateixa xarxa:
