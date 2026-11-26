@@ -18,6 +18,7 @@ from edutictac_community.ratelimit import RateLimiter
 
 from .auth import Auth, build_oauth
 from .db import Database, iso_now, now_utc
+from .lliurex_auth import LliurexEpoptesAuth
 from .security import (
     OIDC_COOKIE,
     OIDC_SESSION_TTL_SECONDS,
@@ -39,6 +40,7 @@ class Commons:
         self.cookies = Cookies(settings)
         self.auth = Auth(settings, self.cookies, self.db)
         self.oauth: OAuth = build_oauth(settings)
+        self.lliurex = LliurexEpoptesAuth(settings)
         self.rate_limiter = RateLimiter(max_calls=RATE_MAX, window_seconds=RATE_WINDOW)
         self.logger = logging.getLogger("edutictac.id.oidc")
         # El Rebost s'instal·la amb les extensions; necessita les regles

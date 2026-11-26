@@ -37,6 +37,13 @@ class Settings:
     account_url: str = ""
     classroom_transfer_enabled: bool = True
 
+    # Accés de l'alumnat amb la sessió de LliureX a través d'Epoptes.
+    lliurex_login_enabled: bool = False
+    lliurex_epoptes_socket: str = "/run/quiosc-epoptes/epoptes.socket"
+    lliurex_session_hours: float = 12.0
+    lliurex_inventory_ttl_seconds: float = 3.0
+    lliurex_server_macs: tuple[str, ...] = field(default_factory=tuple)
+
     files_dir: str = ""
     files_disk_reserve_bytes: int = 256 * 1024**2
     file_defaults: dict = field(default_factory=dict)
@@ -75,6 +82,19 @@ class Settings:
             allowed_origins=parse_origins(env.get("EDUTICTAC_ID_ALLOWED_ORIGINS", "")),
             account_url=env.get("EDUTICTAC_ID_ACCOUNT_URL", "").strip(),
             classroom_transfer_enabled=env.get("EDUTICTAC_CLASSROOM_TRANSFER_ENABLED", "1") == "1",
+            lliurex_login_enabled=env.get("EDUTICTAC_LLIUREX_LOGIN_ENABLED", "0") == "1",
+            lliurex_epoptes_socket=(
+                env.get("EDUTICTAC_LLIUREX_EPOPTES_SOCKET")
+                or env.get("QUIOSC_SOCKET")
+                or cls.lliurex_epoptes_socket
+            ).strip(),
+            lliurex_session_hours=float(env.get("EDUTICTAC_LLIUREX_SESSION_HOURS", "12")),
+            lliurex_inventory_ttl_seconds=float(env.get("EDUTICTAC_LLIUREX_INVENTORY_TTL_SECONDS", "3")),
+            lliurex_server_macs=tuple(
+                mac.strip().lower()
+                for mac in (env.get("EDUTICTAC_LLIUREX_SERVER_MACS") or env.get("QUIOSC_SERVER_MACS", "")).split(",")
+                if mac.strip()
+            ),
         )
 
     def validate_production_secrets(self) -> None:

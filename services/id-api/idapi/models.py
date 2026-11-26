@@ -94,6 +94,19 @@ class StudentAuthIn(BaseModel):
     pin: str
 
 
+class LliurexLoginIn(BaseModel):
+    group_code: str = Field(default="", max_length=16)
+
+    @field_validator("group_code")
+    @classmethod
+    def _group_code(cls, value: str) -> str:
+        return (value or "").strip().upper()[:16]
+
+
+class LliurexSelectIn(BaseModel):
+    identity_id: str = Field(min_length=1, max_length=128)
+
+
 class StudentProfileIn(BaseModel):
     avatar_icon: str = ""
 

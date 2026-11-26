@@ -349,8 +349,12 @@ Criteri d'acceptació:
 
 Objectiu: resoldre IP -> usuari d'Epoptes i crear la sessió de l'alumnat.
 
-> Primer tall fet (26-11-2026): `inventory()` ja inclou `user` i `ip`, amb
-> prova AMP pròpia. Falta el mapeig IP -> usuari i els endpoints.
+> Fet (26-11-2026): `LliurexEpoptesAuth`, endpoints
+> `/api/auth/lliurex/epoptes`, `/api/student/lliurex/{join,select,status}`,
+> cookie pendent de 5 min, sessió de 12 h, filtres d'UID/servidor/docent i
+> proves d'API i d'unitat. La funció comença apagada
+> (`EDUTICTAC_LLIUREX_LOGIN_ENABLED=0`). Pendent: desacoblar el pont de Quiosc
+> (Fase 3) i la interfície (Fase 4).
 
 Tasques:
 
@@ -454,6 +458,11 @@ Tasques:
   - estat del pont Epoptes i de les darreres autenticacions.
 - i18n CA/VA (i ES si el portal ja el manté).
 - No mostrar el nom d'usuari a l'alumnat si no cal; mantindre àlies i avatar.
+- Quan `auth_source='lliurex'`, no mostrar el codi intern: usar àlies/avatar a
+  l'alumnat i `login_name` al docent.
+- Revisar resultats, apps, fitxers i exportacions per a no exposar el codi
+  intern de les identitats LliureX. El trasllat d'aules amb estes identitats
+  queda pendent de decisió.
 
 Fitxers principals:
 
