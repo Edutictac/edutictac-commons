@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sqlite3
 from typing import Any
 
@@ -18,7 +19,7 @@ from ..lliurex_auth import (
     PENDING_TTL_SECONDS,
     normalize_group_code,
 )
-from ..models import LliurexLoginIn, LliurexSelectIn, public_identity
+from ..models import LliurexLoginIn, LliurexSelectIn, LliurexSettingsIn, public_identity
 
 router = APIRouter()
 
@@ -223,3 +224,46 @@ def lliurex_status(request: Request, c: Commons = Depends(commons)) -> dict[str,
             "login_name": account["login_name"],
             "identities": c.lliurex.identities(conn, account["id"]),
         }
+
+def _require_admin(c: Commons, request: Request) -> str:
+    if not c.auth.is_oidc_admin(request):
+        raise HTTPException(status_code=403, detail="administrator required")
+    return str(c.auth.oidc_cookie(request)["id"])
+
+
+def _settings_payload(c: Commons) -> dict[str, Any]:
+    with c.connect() as conn:
+        row = conn.execute(
+            "SELECT lliurex_login_enabled, updated_at, updated_by FROM feature_settings WHERE id = 1"
+        ).fetchone()
+    return {
+        "enabled": bool(row["lliurex_login_enabled"]) if row else bool(c.settings.lliurex_login_enabled),
+        "available": os.path.exists(c.settings.lliurex_epoptes_socket),
+        "session_hours": c.settings.lliurex_session_hours,
+        "updated_at": row["updated_at"] if row else "",
+        "updated_by": row["updated_by"] if row else "",
+    }
+
+
+@router.get("/api/admin/lliurex/settings")
+def get_lliurex_settings(request: Request, c: Commons = Depends(commons)) -> dict[str, Any]:
+    _require_admin(c, request)
+    return _settings_payload(c)
+
+
+@router.put("/api/admin/lliurex/settings")
+def put_lliurex_settings(
+    payload: LliurexSettingsIn,
+    request: Request,
+    c: Commons = Depends(commons),
+) -> dict[str, Any]:
+    if request.headers.get("sec-fetch-site") == "cross-site":
+        raise HTTPException(status_code=403, detail="origin not allowed")
+    actor = _require_admin(c, request)
+    with c.connect() as conn:
+        conn.execute(
+            "UPDATE feature_settings SET lliurex_login_enabled = ?, updated_at = ?, updated_by = ? WHERE id = 1",
+            (int(payload.enabled), iso_now(), actor),
+        )
+    c.settings.lliurex_login_enabled = payload.enabled
+    return _settings_payload(c)

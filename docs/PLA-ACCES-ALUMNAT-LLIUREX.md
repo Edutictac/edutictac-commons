@@ -403,6 +403,10 @@ Criteri d'acceptació:
 
 Objectiu: que el mapeig funcione sense obligar a activar Quiosc.
 
+> Fet (26-11-2026): verificat en la VM amb `QUIOSC_MODE=disabled` i el pont
+> actiu; documentat en [LLIUREX-EPOPTES.md](LLIUREX-EPOPTES.md). No cal
+> activar Quiosc per a l'accés de l'alumnat.
+
 Tasques:
 
 - Revisar el pont existent:
@@ -436,6 +440,11 @@ Criteri d'acceptació:
 ### Fase 4. Portal, interfície docent i administració
 
 Objectiu: fer el flux usable i gestionable.
+
+> Fet (26-11-2026): botó d'accés amb LliureX, codi d'aula, selector, enllaç
+> `?join=`, nom d'usuari a credencials/resultats/fitxers, enllaç d'aula per a
+> compartir i interruptor persistent en Administració. Falta generar un QR
+> gràfic; l'enllaç ja es pot copiar.
 
 Tasques:
 

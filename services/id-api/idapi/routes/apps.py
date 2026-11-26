@@ -218,16 +218,17 @@ def rankings(
     with c.connect() as conn:
         rows = conn.execute(
             """
-            SELECT i.public_code, s.score, s.created_at
+            SELECT i.public_code, a.login_name, s.score, s.created_at
             FROM scores s
             JOIN student_identities i ON i.id = s.identity_id
+            LEFT JOIN student_accounts a ON a.id = i.account_id
             WHERE s.app_id = ? AND s.activity_id = ? AND i.active = 1
             ORDER BY s.score DESC, s.created_at ASC
             LIMIT ?
             """,
             (app_key, activity_key, limit),
         ).fetchall()
-    return [{"public_code": r["public_code"], "score": r["score"], "ts": r["created_at"]} for r in rows]
+    return [{"public_code": r["public_code"], "login_name": r["login_name"], "score": r["score"], "ts": r["created_at"]} for r in rows]
 
 
 @router.post("/api/apps/{app_id}/roster")

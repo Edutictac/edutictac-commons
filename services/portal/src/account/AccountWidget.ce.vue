@@ -53,7 +53,7 @@ const name = computed(() => {
   const s = state.value || {};
   if (s.kind === 'oidc') return s.display_name || s.username || roleName.value || t.value.signIn;
   if (s.kind === 'teacher') return t.value.localTeacher;
-  if (s.kind === 'student') return t.value.student.replace('{code}', s.public_code || '');
+  if (s.kind === 'student') return t.value.student.replace('{code}', s.login_name || s.public_code || '');
   return t.value.signIn;
 });
 const initials = computed(() => {
@@ -73,7 +73,7 @@ function resolve(path) {
 }
 
 function signature(s) {
-  return s && JSON.stringify([s.authenticated, s.kind, s.role, s.display_name, s.public_code]);
+  return s && JSON.stringify([s.authenticated, s.kind, s.role, s.display_name, s.public_code, s.login_name]);
 }
 
 function announce() {
@@ -119,7 +119,7 @@ async function logout() {
     window.alert(t.value.logoutError);
     return;
   }
-  state.value = {...(state.value || {}), authenticated: false, kind: 'anonymous', role: null, display_name: null, public_code: null};
+  state.value = {...(state.value || {}), authenticated: false, kind: 'anonymous', role: null, display_name: null, public_code: null, login_name: null};
   announce();
   if ('noReload' in data.value) refresh();
   else location.reload();

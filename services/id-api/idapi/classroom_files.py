@@ -167,7 +167,7 @@ class ClassroomFiles:
 
     @staticmethod
     def public(row):
-        return {key: row[key] for key in ('id','group_id','scope','identity_id','relative_path','size','sha256','created_at','updated_at','public_code')}
+        return {key: row[key] for key in ('id','group_id','scope','identity_id','relative_path','size','sha256','created_at','updated_at','public_code')} | {'login_name': row['login_name']}
 
     def listing(self, group, identity=None):
         with self.c.connect() as conn:
@@ -176,7 +176,7 @@ class ClassroomFiles:
             if identity:
                 where += " AND (f.scope='shared' OR f.identity_id=?)"
                 params.append(identity)
-            rows = conn.execute('SELECT f.*,i.public_code FROM classroom_files f LEFT JOIN student_identities i ON i.id=f.identity_id WHERE '+where+' ORDER BY f.relative_path,f.identity_id',params).fetchall()
+            rows = conn.execute('SELECT f.*,i.public_code,a.login_name FROM classroom_files f LEFT JOIN student_identities i ON i.id=f.identity_id LEFT JOIN student_accounts a ON a.id=i.account_id WHERE '+where+' ORDER BY f.relative_path,f.identity_id',params).fetchall()
             return {'files':[self.public(row) for row in rows], 'settings':self.settings(conn), 'usage':self.usage(conn,group,identity)}
 
     def row(self, conn, group, file_id, identity=None, deleting=False):

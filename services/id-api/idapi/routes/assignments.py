@@ -111,6 +111,8 @@ def teacher_activity_assignment_results(assignment_id: str, request: Request, c:
             SELECT
                 i.id AS identity_id,
                 i.public_code,
+                a.login_name,
+                i.auth_source,
                 COUNT(s.id) AS attempts,
                 MAX(s.score) AS best_score,
                 MAX(s.created_at) AS last_score_at,
@@ -119,6 +121,7 @@ def teacher_activity_assignment_results(assignment_id: str, request: Request, c:
                     WHERE m.assignment_id = ? AND m.identity_id = i.id
                 ) AS manual_completed
             FROM student_identities i
+            LEFT JOIN student_accounts a ON a.id = i.account_id
             LEFT JOIN scores s
                 ON s.assignment_id = ?
                AND s.identity_id = i.id
@@ -134,6 +137,8 @@ def teacher_activity_assignment_results(assignment_id: str, request: Request, c:
             {
                 "identity_id": row["identity_id"],
                 "public_code": row["public_code"],
+                "login_name": row["login_name"],
+                "auth_source": row["auth_source"] or "pin",
                 "attempts": int(row["attempts"] or 0),
                 "best_score": row["best_score"],
                 "last_score_at": row["last_score_at"],
@@ -182,7 +187,7 @@ def teacher_stats_csv(request: Request, group_id: str | None = None, c: Commons 
     teacher_id = c.auth.require_teacher(request)
     out = io.StringIO()
     writer = csv.writer(out)
-    writer.writerow(["group_code", "public_code", "app_id", "activity_id", "attempts", "best_score", "last_score_at"])
+    writer.writerow(["group_code", "alumne", "app_id", "activity_id", "attempts", "best_score", "last_score_at"])
     params: list[Any] = [*teacher_params(teacher_id)]
     where = f"WHERE i.active = 1 AND {member_of('g.id')}"
     if group_id:
@@ -191,13 +196,14 @@ def teacher_stats_csv(request: Request, group_id: str | None = None, c: Commons 
     with c.connect() as conn:
         rows = conn.execute(
             f"""
-            SELECT g.name AS group_code, i.public_code, s.app_id, s.activity_id,
+            SELECT g.name AS group_code, i.public_code, a.login_name, s.app_id, s.activity_id,
                    COUNT(s.id) AS attempts, MAX(s.score) AS best_score, MAX(s.created_at) AS last_score_at
             FROM student_identities i
             JOIN groups g ON g.id = i.group_id
+            LEFT JOIN student_accounts a ON a.id = i.account_id
             LEFT JOIN scores s ON s.identity_id = i.id
             {where}
-            GROUP BY g.name, i.public_code, s.app_id, s.activity_id
+            GROUP BY g.name, i.public_code, a.login_name, s.app_id, s.activity_id
             ORDER BY g.name, i.public_code, s.app_id, s.activity_id
             """,
             params,
@@ -206,7 +212,7 @@ def teacher_stats_csv(request: Request, group_id: str | None = None, c: Commons 
         writer.writerow(
             [
                 row["group_code"],
-                row["public_code"],
+                row["login_name"] or row["public_code"],
                 row["app_id"] or "",
                 row["activity_id"] or "",
                 row["attempts"],

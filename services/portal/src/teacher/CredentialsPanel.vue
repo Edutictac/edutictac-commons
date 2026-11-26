@@ -1,5 +1,5 @@
 <script setup>
-import {onBeforeUnmount, ref} from 'vue';
+import {computed, onBeforeUnmount, ref} from 'vue';
 import {usePortalTranslations} from '../shared/usePortalTranslations.js';
 import {useCredentials} from './useCredentials.js';
 import {downloadCredentials, printCredentials} from './credentialExports.js';
@@ -12,9 +12,22 @@ const hideFresh = () => { if (freshPanel.value) freshPanel.value.hidden = true; 
 window.addEventListener('pagehide', hideFresh);
 onBeforeUnmount(() => window.removeEventListener('pagehide', hideFresh));
 const {context, tenant, label, count, additionalCount, fresh, pending, feedback, identities, unavailable, setContext, create, add, regenerate, revoke} = useCredentials(props);
+const joinUrl = computed(() => {
+  const code = context.value.group?.group_code || context.value.group?.name;
+  if (!code) return '';
+  const url = new URL('/student.html', window.location.origin);
+  url.searchParams.set('join', code);
+  return url.toString();
+});
+function identityLabel(identity) { return identity.auth_source === 'lliurex' ? (identity.login_name || identity.public_code) : identity.public_code; }
 function print() { if (!printCredentials(fresh.value, context.value.group?.group_code, t)) feedback.value = 'teacher.credentialsPopupBlocked'; }
-function remove(identity) { revoke(identity, confirm(t('teacher.confirmRevoke', {label: identity.public_code}))); }
+function remove(identity) { revoke(identity, confirm(t('teacher.confirmRevoke', {label: identityLabel(identity)}))); }
 function groupName(id) { const group = context.value.groups.find(item => item.id === id); return group?.label || group?.name || id; }
+async function copyJoinLink() {
+  if (!joinUrl.value) return;
+  try { await navigator.clipboard.writeText(joinUrl.value); feedback.value = 'teacher.joinLinkCopied'; }
+  catch { feedback.value = 'teacher.joinLinkManual'; }
+}
 defineExpose({setContext});
 </script>
 
@@ -44,15 +57,20 @@ defineExpose({setContext});
     <table v-else>
       <thead><tr><th>{{ t('common.code') }}</th><th>{{ t('common.group') }}</th><th>{{ t('teacher.pinUpdated') }}</th><th>{{ t('teacher.credentialActions') }}</th></tr></thead>
       <tbody><tr v-for="identity in identities" :key="identity.id">
-        <td>{{ identity.public_code }}</td><td>{{ groupName(identity.group_id) }}</td><td>{{ identity.pin_rotated_at || '' }}</td>
+        <td><strong>{{ identityLabel(identity) }}</strong><small v-if="identity.auth_source === 'lliurex'"> · {{ t('teacher.lliurexMethod') }}</small></td><td>{{ groupName(identity.group_id) }}</td><td>{{ identity.pin_rotated_at || '' }}</td>
         <td><div class="inline-actions">
-          <button type="button" class="compact secondary" :data-regenerate-pin="identity.id" :disabled="unavailable" @click="regenerate(identity)">{{ t('teacher.regeneratePin') }}</button>
+          <button v-if="identity.auth_source !== 'lliurex'" type="button" class="compact secondary" :data-regenerate-pin="identity.id" :disabled="unavailable" @click="regenerate(identity)">{{ t('teacher.regeneratePin') }}</button>
           <button type="button" class="compact danger" :data-revoke-identity="identity.id" :disabled="unavailable" @click="remove(identity)">{{ t('teacher.revoke') }}</button>
         </div></td>
       </tr></tbody>
     </table>
   </section>
   <div class="subsection-heading"><span class="eyebrow">{{ t('teacher.groupTools') }}</span></div>
+  <div v-if="context.group" class="join-link">
+    <p>{{ t('teacher.joinLinkHint') }}</p>
+    <p><code data-join-url>{{ joinUrl }}</code></p>
+    <button type="button" class="secondary" data-copy-join-link :disabled="unavailable" @click="copyJoinLink">{{ t('teacher.copyJoinLink') }}</button>
+  </div>
   <form class="grid-fields" @submit.prevent="add">
     <label><span>{{ t('teacher.addStudentsCount') }}</span><input id="additionalIdentityCount" v-model.number="additionalCount" type="number" min="1" max="120" required :disabled="unavailable || !context.group"></label>
     <div class="actions"><button id="addGroupIdentities" type="submit" class="secondary" :disabled="unavailable || !context.group">{{ t('teacher.addStudents') }}</button></div>

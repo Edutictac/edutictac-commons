@@ -5,6 +5,7 @@ export const icons = ['🦊','🐱','🐶','🐼','🐧','🐸','🦉','🦄','�
 export function useStudent(api, onSessionChanged) {
   const identity = ref(null), assignments = ref([]), itinerary = ref(null), modules = ref(null);
   const code = ref(''), pin = ref(''), history = ref(false), ready = ref(false), loading = ref(false), authPending = ref(true), writing = ref(false), feedback = ref('');
+  const lliurexAvailable = ref(false), lliurexPending = ref(null), lliurexGroupCode = ref('');
   let epoch = 0, reads = 0, authSequence = 0, alive = true;
   const popups = new Set();
   const completed = computed(() => assignments.value.filter(item => item.completed).length);
@@ -14,6 +15,7 @@ export function useStudent(api, onSessionChanged) {
   function clear() {
     epoch++; reads++; identity.value = null; assignments.value = []; itinerary.value = null;
     code.value = ''; pin.value = ''; history.value = false; ready.value = false; loading.value = false;
+    lliurexPending.value = null; lliurexGroupCode.value = '';
     for (const popup of popups) popup.close();
     popups.clear();
   }
@@ -54,6 +56,104 @@ export function useStudent(api, onSessionChanged) {
     } catch (error) {
       if (current(version)) feedback.value = error.status === 429 ? 'student.tooManyAttempts' : [400,401,422].includes(error.status) ? 'student.invalidLogin' : 'student.loginError';
     } finally { if (alive && operation === authSequence) authPending.value = false; }
+  }
+  async function loginLliurex(groupCode = '') {
+    if (authPending.value || writing.value || feedback.value === 'student.logoutError') return;
+    clear(); const version = epoch, operation = ++authSequence; authPending.value = true; feedback.value = '';
+    try {
+      const data = await api('/api/auth/lliurex/epoptes', {method:'POST', body:JSON.stringify({group_code: groupCode || ''})});
+      if (!current(version)) return;
+      if (data.identity?.id) {
+        identity.value = data.identity; onSessionChanged();
+        if (!returnAfterLogin(identity.value)) await load(true);
+        return;
+      }
+      if (data.needs_group) {
+        lliurexPending.value = {mode:'group', loginName:data.login_name || ''};
+        feedback.value = 'student.lliurexNeedsGroup';
+        return;
+      }
+      if (data.needs_selection) {
+        lliurexPending.value = {mode:'select', loginName:data.login_name || '', identities:Array.isArray(data.identities) ? data.identities : []};
+        feedback.value = 'student.lliurexNeedsSelection';
+        return;
+      }
+      throw new Error('invalid_lliurex_login');
+    } catch (error) {
+      if (!current(version)) return;
+      feedback.value = error.status === 429 ? 'student.tooManyAttempts'
+        : [404, 503].includes(error.status) ? 'student.lliurexUnavailable'
+        : error.status === 409 ? 'student.lliurexAmbiguous'
+        : error.status === 403 ? 'student.lliurexNotStudent'
+        : 'student.loginError';
+    } finally { if (alive && operation === authSequence) authPending.value = false; }
+  }
+  async function joinLliurex() {
+    if (!lliurexPending.value || authPending.value || writing.value) return;
+    const groupCode = lliurexGroupCode.value.trim().toUpperCase();
+    if (!/^[A-Z2-9]{4,12}$/.test(groupCode)) { feedback.value = 'student.lliurexInvalidGroup'; return; }
+    const version = epoch, operation = ++authSequence; authPending.value = true; feedback.value = '';
+    try {
+      const data = await api('/api/student/lliurex/join', {method:'POST', body:JSON.stringify({group_code:groupCode})});
+      if (!current(version)) return;
+      if (!data.identity?.id) throw new Error('invalid_identity');
+      lliurexPending.value = null; lliurexGroupCode.value = '';
+      identity.value = data.identity; onSessionChanged();
+      if (!returnAfterLogin(identity.value)) await load(true);
+    } catch (error) {
+      if (!current(version)) return;
+      if (error.status === 401) { clear(); feedback.value = 'student.sessionExpired'; }
+      else feedback.value = [400, 404].includes(error.status) ? 'student.lliurexInvalidGroup'
+        : error.status === 409 ? 'student.lliurexRevoked'
+        : error.status === 429 ? 'student.tooManyAttempts'
+        : 'student.loginError';
+    } finally { if (alive && operation === authSequence) authPending.value = false; }
+  }
+  async function selectLliurex(item) {
+    if (!item?.id || !lliurexPending.value || authPending.value || writing.value) return;
+    const version = epoch, operation = ++authSequence; authPending.value = true; feedback.value = '';
+    try {
+      const data = await api('/api/student/lliurex/select', {method:'POST', body:JSON.stringify({identity_id:item.id})});
+      if (!current(version)) return;
+      if (!data.identity?.id) throw new Error('invalid_identity');
+      lliurexPending.value = null;
+      identity.value = data.identity; onSessionChanged();
+      if (!returnAfterLogin(identity.value)) await load(true);
+    } catch (error) {
+      if (!current(version)) return;
+      if (error.status === 401) { clear(); feedback.value = 'student.sessionExpired'; }
+      else feedback.value = error.status === 404 ? 'student.lliurexUnavailable'
+        : error.status === 429 ? 'student.tooManyAttempts'
+        : 'student.loginError';
+    } finally { if (alive && operation === authSequence) authPending.value = false; }
+  }
+  async function probeLliurex() {
+    try {
+      const session = await api('/api/auth/session', {method:'GET'});
+      if (!alive) return;
+      lliurexAvailable.value = Boolean(session.lliurex_login_available);
+    } catch { lliurexAvailable.value = false; }
+    if (!alive || identity.value) return;
+    const params = new URLSearchParams(location.search);
+    const join = (params.get('join') || '').trim().toUpperCase();
+    if (join && lliurexAvailable.value) {
+      params.delete('join');
+      const query = params.toString();
+      window.history.replaceState(null, '', location.pathname + (query ? '?' + query : '') + location.hash);
+      await loginLliurex(join);
+      if (!alive) return;
+      if (!identity.value && lliurexPending.value?.mode === 'group') lliurexGroupCode.value = join;
+      return;
+    }
+    try {
+      const status = await api('/api/student/lliurex/status', {method:'GET'});
+      if (!alive || !status.pending) return;
+      const items = Array.isArray(status.identities) ? status.identities : [];
+      lliurexPending.value = items.length
+        ? {mode:'select', loginName:status.login_name || '', identities:items}
+        : {mode:'group', loginName:status.login_name || ''};
+      feedback.value = items.length ? 'student.lliurexNeedsSelection' : 'student.lliurexNeedsGroup';
+    } catch {}
   }
   async function logout() {
     if (authPending.value) return;
@@ -127,10 +227,11 @@ export function useStudent(api, onSessionChanged) {
     window.addEventListener('focus', refresh); document.addEventListener('visibilitychange', refresh);
     api('/api/modules/status', {method:'GET'}).then(data => { if (alive && Array.isArray(data.enabled)) modules.value = data.enabled; }).catch(() => {});
     await load(true); if (alive && operation === authSequence) authPending.value = false;
+    if (alive) await probeLliurex();
   });
   onBeforeUnmount(() => {
     alive = false; clear(); window.removeEventListener('pagehide', pagehide); window.removeEventListener('pageshow', pageshow);
     window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh);
   });
-  return {identity, assignments, itinerary, code, pin, history, ready, loading, authPending, writing, feedback, completed, visible, disabled, enabled, login, logout, load, icon, launch};
+  return {identity, assignments, itinerary, code, pin, history, ready, loading, authPending, writing, feedback, completed, visible, disabled, enabled, login, logout, load, icon, launch, lliurexAvailable, lliurexPending, lliurexGroupCode, loginLliurex, joinLliurex, selectLliurex};
 }

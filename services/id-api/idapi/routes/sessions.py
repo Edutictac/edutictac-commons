@@ -265,7 +265,12 @@ def session_state(request: Request, c: Commons) -> dict[str, Any]:
         }
     else:
         state = anonymous
-    return {**state, "login_available": c.settings.oidc_enabled, "links": session_links(request, c)}
+    return {
+        **state,
+        "login_available": c.settings.oidc_enabled,
+        "lliurex_login_available": c.settings.lliurex_login_enabled,
+        "links": session_links(request, c),
+    }
 
 
 def session_origin_ok(request: Request, c: Commons) -> bool:

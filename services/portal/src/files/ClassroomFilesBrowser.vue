@@ -45,7 +45,7 @@ function choose(event){const files=Array.from(event.target.files||[]);event.targ
         <p v-if="!visible.length&&!loading">{{t('files.empty')}}</p>
         <ul class="file-list">
           <li v-for="file in visible" :key="file.id" :data-classroom-file="file.id">
-            <div><strong>{{file.relative_path}}</strong><small>{{size(file.size)}} MiB<span v-if="!student&&file.public_code"> · {{file.public_code}}</span></small></div>
+            <div><strong>{{file.relative_path}}</strong><small>{{size(file.size)}} MiB<span v-if="!student&&(file.login_name||file.public_code)"> · {{file.login_name||file.public_code}}</span></small></div>
             <div class="actions">
               <a :href="disabled?undefined:base+'/'+encodeURIComponent(file.id)+'/download'" class="button-link secondary" :aria-disabled="disabled" data-file-download>{{t('files.download')}}</a>
               <button v-if="!student||file.scope==='submission'" type="button" class="secondary" :disabled="disabled" data-file-delete @click="remove(file)">{{t('files.delete')}}</button>

@@ -34,7 +34,8 @@ fa de servidor i la via principal aprofita Epoptes (usuari i IP del client),
 sense instal·lar res als equips de l'alumnat; es manté codi públic + PIN com a
 alternativa i no requerix compatibilitat amb versions alpha anteriors.
 Encara no hi ha implementació. Vegeu
-[PLA-ACCES-ALUMNAT-LLIUREX.md](PLA-ACCES-ALUMNAT-LLIUREX.md).
+[PLA-ACCES-ALUMNAT-LLIUREX.md](PLA-ACCES-ALUMNAT-LLIUREX.md) i
+[pont d’Epoptes](LLIUREX-EPOPTES.md).
 
 ## Trasllat xifrat d'aules — pla ajornat
 

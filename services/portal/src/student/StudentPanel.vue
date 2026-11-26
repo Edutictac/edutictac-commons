@@ -4,10 +4,26 @@ import StudentFiles from './StudentFiles.vue';
 import {icons, useStudent} from './useStudent.js';
 const props = defineProps({api:Function, onSessionChanged:Function});
 const t = usePortalTranslations();
-const {identity, assignments, itinerary, code, pin, history, ready, loading, authPending, writing, feedback, completed, visible, disabled, enabled, login, logout, load, icon, launch} = useStudent(props.api, props.onSessionChanged);
+const {identity, assignments, itinerary, code, pin, history, ready, loading, authPending, writing, feedback, completed, visible, disabled, enabled, login, logout, load, icon, launch, lliurexAvailable, lliurexPending, lliurexGroupCode, loginLliurex, joinLliurex, selectLliurex} = useStudent(props.api, props.onSessionChanged);
 defineExpose({logout});
 </script>
 <template>
+  <div v-if="!identity && lliurexAvailable" id="studentLliurexPanel" class="lliurex-login">
+    <div class="panel-heading"><p class="eyebrow">{{ t('student.access') }}</p><h3>{{ t('student.lliurexTitle') }}</h3></div>
+    <p class="hint">{{ t('student.lliurexHint') }}</p>
+    <div class="actions"><button id="studentLliurexLogin" type="button" :disabled="authPending || writing || feedback === 'student.logoutError'" @click="loginLliurex()">{{ t('student.lliurexLogin') }}</button></div>
+    <template v-if="lliurexPending && lliurexPending.mode === 'group'">
+      <p>{{ t('student.lliurexNeedsGroup') }}</p>
+      <form class="grid-fields" @submit.prevent="joinLliurex">
+        <label><span>{{ t('student.lliurexGroupLabel') }}</span><input id="studentLliurexGroup" v-model="lliurexGroupCode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" :disabled="authPending"></label>
+        <div class="actions"><button id="studentLliurexJoin" type="submit" :disabled="authPending || writing">{{ t('student.lliurexJoin') }}</button></div>
+      </form>
+    </template>
+    <template v-else-if="lliurexPending && lliurexPending.mode === 'select'">
+      <p>{{ t('student.lliurexNeedsSelection') }}</p>
+      <div class="actions"><button v-for="item in lliurexPending.identities" :key="item.id" type="button" class="secondary" :disabled="authPending || writing" @click="selectLliurex(item)">{{ item.group_label || item.group_name }}</button></div>
+    </template>
+  </div>
   <form id="studentLoginPanel" v-show="!identity" @submit.prevent="login">
     <div class="panel-heading"><p class="eyebrow">{{ t('student.access') }}</p><h3>{{ t('student.loginTitle') }}</h3></div>
     <div class="grid-fields">
@@ -23,7 +39,7 @@ defineExpose({logout});
     <p v-if="!identity && !feedback">{{ t('student.loginPrompt') }}</p>
     <template v-if="identity">
       <section class="student-profile" :aria-label="t('student.profileAria')">
-        <div class="student-profile__summary"><span class="student-profile__icon" aria-hidden="true">{{ identity.avatar_icon || '🙂' }}</span><div><p>{{ t('student.hello') }} <strong>{{ identity.public_code }}</strong>.</p><p class="muted">{{ t('student.iconHint') }}</p></div></div>
+        <div class="student-profile__summary"><span class="student-profile__icon" aria-hidden="true">{{ identity.avatar_icon || '🙂' }}</span><div><p>{{ t('student.hello') }} <strong>{{ identity.auth_source === 'lliurex' ? identity.login_name : identity.public_code }}</strong>.</p><p class="muted">{{ t('student.iconHint') }}</p></div></div>
         <div class="student-icon-picker" role="group" :aria-label="t('student.iconPickerAria')">
           <button v-for="value in icons" :key="value" type="button" class="student-icon" :class="{selected: identity.avatar_icon === value}" :data-student-icon="value" :aria-pressed="identity.avatar_icon === value" :title="t('student.chooseIcon') + ' ' + value" :disabled="disabled" @click="icon(value)">{{ value }}</button>
         </div>

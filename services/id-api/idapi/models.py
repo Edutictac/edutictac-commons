@@ -107,6 +107,10 @@ class LliurexSelectIn(BaseModel):
     identity_id: str = Field(min_length=1, max_length=128)
 
 
+class LliurexSettingsIn(BaseModel):
+    enabled: bool
+
+
 class StudentProfileIn(BaseModel):
     avatar_icon: str = ""
 

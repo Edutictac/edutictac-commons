@@ -1,4 +1,4 @@
-// node_modules/@vue/shared/dist/shared.esm-bundler.js
+// ../edutictac-commons/node_modules/@vue/shared/dist/shared.esm-bundler.js
 // @__NO_SIDE_EFFECTS__
 function e(e) {
 	let t = /* @__PURE__ */ Object.create(null);
@@ -908,7 +908,7 @@ function nn(e, t = Infinity, n) {
 	}
 	return e;
 }
-// node_modules/@vue/runtime-core/dist/runtime-core.esm-bundler.js
+// ../edutictac-commons/node_modules/@vue/runtime-core/dist/runtime-core.esm-bundler.js
 function rn(e, t, n, r) {
 	try {
 		return r ? e(...r) : e();
@@ -3625,15 +3625,18 @@ function cs(e, t, n) {
 	}), !0;
 }
 // services/portal/src/teacher/CredentialsPanel.vue
-var ls = ["disabled"], us = ["placeholder", "disabled"], ds = ["disabled"], fs = { class: "actions" }, ps = ["disabled"], ms = ["role"], hs = { key: 0 }, gs = { key: 1 }, _s = ["aria-label"], vs = { class: "pin-notice" }, ys = ["aria-label"], bs = ["disabled"], xs = ["disabled"], Ss = { class: "cards" }, Cs = ["aria-busy"], ws = { key: 0 }, Ts = { key: 1 }, Es = { key: 2 }, Ds = { class: "inline-actions" }, Os = [
+var ls = ["disabled"], us = ["placeholder", "disabled"], ds = ["disabled"], fs = { class: "actions" }, ps = ["disabled"], ms = ["role"], hs = { key: 0 }, gs = { key: 1 }, _s = ["aria-label"], vs = { class: "pin-notice" }, ys = ["aria-label"], bs = ["disabled"], xs = ["disabled"], Ss = { class: "cards" }, Cs = ["aria-busy"], ws = { key: 0 }, Ts = { key: 1 }, Es = { key: 2 }, Ds = { key: 0 }, Os = { class: "inline-actions" }, ks = [
 	"data-regenerate-pin",
 	"disabled",
 	"onClick"
-], ks = [
+], As = [
 	"data-revoke-identity",
 	"disabled",
 	"onClick"
-], As = { class: "subsection-heading" }, js = { class: "eyebrow" }, Ms = ["disabled"], Ns = { class: "actions" }, Ps = ["disabled"], Fs = {
+], js = { class: "subsection-heading" }, Ms = { class: "eyebrow" }, Ns = {
+	key: 2,
+	class: "join-link"
+}, Ps = { "data-join-url": "" }, Fs = ["disabled"], Is = ["disabled"], Ls = { class: "actions" }, Rs = ["disabled"], zs = {
 	__name: "CredentialsPanel",
 	props: {
 		api: Function,
@@ -3646,16 +3649,31 @@ var ls = ["disabled"], us = ["placeholder", "disabled"], ds = ["disabled"], fs =
 			i.value && (i.value.hidden = !0);
 		};
 		window.addEventListener("pagehide", a), U(() => window.removeEventListener("pagehide", a));
-		let { context: o, tenant: s, label: c, count: l, additionalCount: u, fresh: d, pending: f, feedback: p, identities: m, unavailable: h, setContext: g, create: _, add: v, regenerate: y, revoke: b } = os(n);
-		function x() {
+		let { context: o, tenant: s, label: c, count: l, additionalCount: u, fresh: d, pending: f, feedback: p, identities: m, unavailable: h, setContext: g, create: _, add: v, regenerate: y, revoke: b } = os(n), x = $(() => {
+			let e = o.value.group?.group_code || o.value.group?.name;
+			if (!e) return "";
+			let t = new URL("/student.html", window.location.origin);
+			return t.searchParams.set("join", e), t.toString();
+		});
+		function S(e) {
+			return e.auth_source === "lliurex" && e.login_name || e.public_code;
+		}
+		function C() {
 			cs(d.value, o.value.group?.group_code, r) || (p.value = "teacher.credentialsPopupBlocked");
 		}
-		function S(e) {
-			b(e, confirm(r("teacher.confirmRevoke", { label: e.public_code })));
+		function w(e) {
+			b(e, confirm(r("teacher.confirmRevoke", { label: S(e) })));
 		}
-		function C(e) {
+		function ee(e) {
 			let t = o.value.groups.find((t) => t.id === e);
 			return t?.label || t?.name || e;
+		}
+		async function T() {
+			if (x.value) try {
+				await navigator.clipboard.writeText(x.value), p.value = "teacher.joinLinkCopied";
+			} catch {
+				p.value = "teacher.joinLinkManual";
+			}
 		}
 		return t({ setContext: g }), (e, t) => (J(), Y(K, null, [X("form", {
 			class: "grid-fields",
@@ -3716,7 +3734,7 @@ var ls = ["disabled"], us = ["placeholder", "disabled"], ds = ["disabled"], fs =
 					class: "secondary",
 					"data-print-batch": "",
 					disabled: B(f),
-					onClick: x
+					onClick: C
 				}, j(B(r)("teacher.printBatch")), 9, bs), X("button", {
 					type: "button",
 					class: "secondary",
@@ -3739,24 +3757,36 @@ var ls = ["disabled"], us = ["placeholder", "disabled"], ds = ["disabled"], fs =
 				X("th", null, j(B(r)("teacher.pinUpdated")), 1),
 				X("th", null, j(B(r)("teacher.credentialActions")), 1)
 			])]), X("tbody", null, [(J(!0), Y(K, null, W(B(m), (e) => (J(), Y("tr", { key: e.id }, [
-				X("td", null, j(e.public_code), 1),
-				X("td", null, j(C(e.group_id)), 1),
+				X("td", null, [X("strong", null, j(S(e)), 1), e.auth_source === "lliurex" ? (J(), Y("small", Ds, " · " + j(B(r)("teacher.lliurexMethod")), 1)) : Q("", !0)]),
+				X("td", null, j(ee(e.group_id)), 1),
 				X("td", null, j(e.pin_rotated_at || ""), 1),
-				X("td", null, [X("div", Ds, [X("button", {
+				X("td", null, [X("div", Os, [e.auth_source === "lliurex" ? Q("", !0) : (J(), Y("button", {
+					key: 0,
 					type: "button",
 					class: "compact secondary",
 					"data-regenerate-pin": e.id,
 					disabled: B(h),
 					onClick: (t) => B(y)(e)
-				}, j(B(r)("teacher.regeneratePin")), 9, Os), X("button", {
+				}, j(B(r)("teacher.regeneratePin")), 9, ks)), X("button", {
 					type: "button",
 					class: "compact danger",
 					"data-revoke-identity": e.id,
 					disabled: B(h),
-					onClick: (t) => S(e)
-				}, j(B(r)("teacher.revoke")), 9, ks)])])
+					onClick: (t) => w(e)
+				}, j(B(r)("teacher.revoke")), 9, As)])])
 			]))), 128))])])) : (J(), Y("p", Ts, j(B(r)("common.tableEmpty")), 1)) : (J(), Y("p", ws, j(B(r)("teacher.errors.loginFirst")), 1))], 10, Cs),
-			X("div", As, [X("span", js, j(B(r)("teacher.groupTools")), 1)]),
+			X("div", js, [X("span", Ms, j(B(r)("teacher.groupTools")), 1)]),
+			B(o).group ? (J(), Y("div", Ns, [
+				X("p", null, j(B(r)("teacher.joinLinkHint")), 1),
+				X("p", null, [X("code", Ps, j(x.value), 1)]),
+				X("button", {
+					type: "button",
+					class: "secondary",
+					"data-copy-join-link": "",
+					disabled: B(h),
+					onClick: T
+				}, j(B(r)("teacher.copyJoinLink")), 9, Fs)
+			])) : Q("", !0),
 			X("form", {
 				class: "grid-fields",
 				onSubmit: t[6] ||= Ga((...e) => B(v) && B(v)(...e), ["prevent"])
@@ -3768,28 +3798,28 @@ var ls = ["disabled"], us = ["placeholder", "disabled"], ds = ["disabled"], fs =
 				max: "120",
 				required: "",
 				disabled: B(h) || !B(o).group
-			}, null, 8, Ms), [[
+			}, null, 8, Is), [[
 				Ra,
 				B(u),
 				void 0,
 				{ number: !0 }
-			]])]), X("div", Ns, [X("button", {
+			]])]), X("div", Ls, [X("button", {
 				id: "addGroupIdentities",
 				type: "submit",
 				class: "secondary",
 				disabled: B(h) || !B(o).group
-			}, j(B(r)("teacher.addStudents")), 9, Ps)])], 32)
+			}, j(B(r)("teacher.addStudents")), 9, Rs)])], 32)
 		]))], 64));
 	}
-}, Is = ["aria-busy"], Ls = {
+}, Bs = ["aria-busy"], Vs = {
 	key: 0,
 	role: "alert"
-}, Rs = { key: 1 }, zs = { key: 0 }, Bs = { class: "teacher-context" }, Vs = { key: 0 }, Hs = { key: 0 }, Us = ["aria-label"], Ws = ["href"], Gs = ["href"], Ks = ["href"], qs = { key: 0 }, Js = { key: 2 }, Ys = { key: 3 }, Xs = [
+}, Hs = { key: 1 }, Us = { key: 0 }, Ws = { class: "teacher-context" }, Gs = { key: 0 }, Ks = { key: 0 }, qs = ["aria-label"], Js = ["href"], Ys = ["href"], Xs = ["href"], Zs = { key: 0 }, Qs = { key: 2 }, $s = { key: 3 }, ec = [
 	"data-select-assignment",
 	"aria-pressed",
 	"disabled",
 	"onClick"
-], Zs = {
+], tc = {
 	__name: "AssignmentsPanel",
 	props: {
 		onSelect: Function,
@@ -3832,11 +3862,11 @@ var ls = ["disabled"], us = ["placeholder", "disabled"], ds = ["disabled"], fs =
 			id: "teacherOutput",
 			class: A(["output", { empty: !i.value.teacher }]),
 			"aria-busy": a.value || i.value.teacher && !i.value.dataReady
-		}, [o.value ? (J(), Y("p", Ls, j(B(r)(o.value)), 1)) : Q("", !0), i.value.teacher ? (J(), Y(K, { key: 2 }, [
-			i.value.summary ? (J(), Y("p", zs, [X("strong", null, j(i.value.summary.active || 0), 1), Z(" " + j(B(r)("teacher.activeOfTotal", { total: i.value.summary.total || 0 })), 1)])) : Q("", !0),
-			X("div", Bs, [
-				X("p", null, [Z(j(B(r)(i.value.group ? "teacher.groupSelected" : "teacher.noGroupSelected")) + " ", 1), i.value.group ? (J(), Y("strong", Vs, j(i.value.group.label || i.value.group.group_code || i.value.group.name), 1)) : Q("", !0)]),
-				X("p", null, [Z(j(B(r)(i.value.assignment ? "teacher.activitySelected" : "teacher.noActivitySelected")) + " ", 1), i.value.assignment && i.value.dataReady ? (J(), Y("strong", Hs, j(i.value.assignments.find((e) => e.id === i.value.assignment.id)?.title || ""), 1)) : Q("", !0)]),
+		}, [o.value ? (J(), Y("p", Vs, j(B(r)(o.value)), 1)) : Q("", !0), i.value.teacher ? (J(), Y(K, { key: 2 }, [
+			i.value.summary ? (J(), Y("p", Us, [X("strong", null, j(i.value.summary.active || 0), 1), Z(" " + j(B(r)("teacher.activeOfTotal", { total: i.value.summary.total || 0 })), 1)])) : Q("", !0),
+			X("div", Ws, [
+				X("p", null, [Z(j(B(r)(i.value.group ? "teacher.groupSelected" : "teacher.noGroupSelected")) + " ", 1), i.value.group ? (J(), Y("strong", Gs, j(i.value.group.label || i.value.group.group_code || i.value.group.name), 1)) : Q("", !0)]),
+				X("p", null, [Z(j(B(r)(i.value.assignment ? "teacher.activitySelected" : "teacher.noActivitySelected")) + " ", 1), i.value.assignment && i.value.dataReady ? (J(), Y("strong", Ks, j(i.value.assignments.find((e) => e.id === i.value.assignment.id)?.title || ""), 1)) : Q("", !0)]),
 				X("div", {
 					class: "export-actions",
 					"aria-label": B(r)("teacher.exports")
@@ -3845,20 +3875,20 @@ var ls = ["disabled"], us = ["placeholder", "disabled"], ds = ["disabled"], fs =
 					href: `/api/groups/${encodeURIComponent(i.value.group.id)}/cards`,
 					target: "_blank",
 					rel: "noopener"
-				}, j(B(r)("teacher.cards")), 9, Ws), X("a", {
+				}, j(B(r)("teacher.cards")), 9, Js), X("a", {
 					class: "button-link secondary",
 					href: `/api/groups/${encodeURIComponent(i.value.group.id)}/csv`,
 					target: "_blank",
 					rel: "noopener"
-				}, j(B(r)("teacher.csvCodes")), 9, Gs)], 64)) : Q("", !0), X("a", {
+				}, j(B(r)("teacher.csvCodes")), 9, Ys)], 64)) : Q("", !0), X("a", {
 					class: "button-link secondary",
 					href: "/api/teacher/stats.csv" + (i.value.group ? "?group_id=" + encodeURIComponent(i.value.group.id) : ""),
 					target: "_blank",
 					rel: "noopener"
-				}, j(B(r)("teacher.csvStats")), 9, Ks)], 8, Us)
+				}, j(B(r)("teacher.csvStats")), 9, Xs)], 8, qs)
 			]),
 			X("h3", null, j(B(r)("teacher.assignments")), 1),
-			i.value.dataReady ? i.value.assignments.length ? (J(), Y("table", Ys, [X("thead", null, [X("tr", null, [
+			i.value.dataReady ? i.value.assignments.length ? (J(), Y("table", $s, [X("thead", null, [X("tr", null, [
 				X("th", null, j(B(r)("common.title")), 1),
 				X("th", null, j(B(r)("common.group")), 1),
 				X("th", null, j(B(r)("common.activity")), 1),
@@ -3874,13 +3904,13 @@ var ls = ["disabled"], us = ["placeholder", "disabled"], ds = ["disabled"], fs =
 					"aria-pressed": i.value.assignment?.id === e.id,
 					disabled: a.value,
 					onClick: (t) => d(e.id)
-				}, j(B(r)("common.select")), 9, Xs)])
-			]))), 128))])])) : (J(), Y("p", Js, j(B(r)("common.tableEmpty")), 1)) : (J(), Y(K, { key: 1 }, [o.value ? Q("", !0) : (J(), Y("p", qs, j(B(r)("teacher.assignmentsLoading")), 1))], 64))
-		], 64)) : (J(), Y("p", Rs, j(B(r)("teacher.errors.loginFirst")), 1))], 10, Is));
+				}, j(B(r)("common.select")), 9, ec)])
+			]))), 128))])])) : (J(), Y("p", Qs, j(B(r)("common.tableEmpty")), 1)) : (J(), Y(K, { key: 1 }, [o.value ? Q("", !0) : (J(), Y("p", Zs, j(B(r)("teacher.assignmentsLoading")), 1))], 64))
+		], 64)) : (J(), Y("p", Hs, j(B(r)("teacher.errors.loginFirst")), 1))], 10, Bs));
 	}
 };
 // services/portal/src/teacher/useResults.js
-function Qs(e, t) {
+function nc(e, t) {
 	let n = /* @__PURE__ */ Wt({
 		teacher: !1,
 		group: null,
@@ -3952,48 +3982,48 @@ function Qs(e, t) {
 	};
 }
 // services/portal/src/teacher/ResultsPanel.vue
-var $s = { class: "actions" }, ec = ["disabled"], tc = ["disabled"], nc = ["aria-busy"], rc = {
+var rc = { class: "actions" }, ic = ["disabled"], ac = ["disabled"], oc = ["aria-busy"], sc = {
 	key: 0,
 	role: "alert"
-}, ic = { key: 1 }, ac = {
+}, cc = { key: 1 }, lc = {
 	key: 2,
 	role: "status"
-}, oc = { key: 3 }, sc = {
+}, uc = { key: 3 }, dc = {
 	key: 0,
 	class: "hint"
-}, cc = { key: 1 }, lc = { key: 2 }, uc = [
+}, fc = { key: 1 }, pc = { key: 2 }, mc = [
 	"data-mark-completed",
 	"data-unmark-completed",
 	"disabled",
 	"onClick"
-], dc = { key: 3 }, fc = {
+], hc = { key: 3 }, gc = {
 	__name: "ResultsPanel",
 	props: {
 		api: Function,
 		onSessionExpired: Function
 	},
 	setup(e, { expose: t }) {
-		let n = e, r = $a(), { context: i, assignment: a, rows: o, mode: s, ready: c, loading: l, pending: u, feedback: d, unavailable: f, setContext: p, load: m, complete: h } = Qs(n.api, n.onSessionExpired);
-		return t({ setContext: p }), (e, t) => (J(), Y(K, null, [X("div", $s, [X("button", {
+		let n = e, r = $a(), { context: i, assignment: a, rows: o, mode: s, ready: c, loading: l, pending: u, feedback: d, unavailable: f, setContext: p, load: m, complete: h } = nc(n.api, n.onSessionExpired);
+		return t({ setContext: p }), (e, t) => (J(), Y(K, null, [X("div", rc, [X("button", {
 			id: "loadResults",
 			type: "button",
 			disabled: B(f),
 			onClick: t[0] ||= (e) => B(m)("results")
-		}, j(B(r)("teacher.viewResults")), 9, ec), X("button", {
+		}, j(B(r)("teacher.viewResults")), 9, ic), X("button", {
 			id: "loadRanking",
 			type: "button",
 			class: "secondary",
 			disabled: B(f),
 			onClick: t[1] ||= (e) => B(m)("ranking")
-		}, j(B(r)("teacher.viewRanking")), 9, tc)]), X("div", {
+		}, j(B(r)("teacher.viewRanking")), 9, ac)]), X("div", {
 			id: "resultsOutput",
 			class: A(["output", { empty: !B(c) }]),
 			"aria-busy": B(l) || B(u)
 		}, [
-			B(d) ? (J(), Y("p", rc, j(B(r)(B(d))), 1)) : Q("", !0),
-			B(i).teacher && B(a) && B(i).dataReady ? (J(), Y("p", ic, [X("strong", null, j(B(a).title || B(a).activity_id), 1)])) : Q("", !0),
-			B(l) ? (J(), Y("p", ac, j(B(r)("teacher.resultsLoading")), 1)) : !B(c) && !B(d) ? (J(), Y("p", oc, j(B(r)("teacher.resultsPlaceholder")), 1)) : Q("", !0),
-			B(i).teacher && B(a) && B(i).dataReady && B(c) ? (J(), Y(K, { key: 4 }, [B(s) === "ranking" ? (J(), Y("p", sc, j(B(r)("teacher.activityRanking")), 1)) : Q("", !0), B(o).length ? B(s) === "results" ? (J(), Y("table", lc, [X("thead", null, [X("tr", null, [
+			B(d) ? (J(), Y("p", sc, j(B(r)(B(d))), 1)) : Q("", !0),
+			B(i).teacher && B(a) && B(i).dataReady ? (J(), Y("p", cc, [X("strong", null, j(B(a).title || B(a).activity_id), 1)])) : Q("", !0),
+			B(l) ? (J(), Y("p", lc, j(B(r)("teacher.resultsLoading")), 1)) : !B(c) && !B(d) ? (J(), Y("p", uc, j(B(r)("teacher.resultsPlaceholder")), 1)) : Q("", !0),
+			B(i).teacher && B(a) && B(i).dataReady && B(c) ? (J(), Y(K, { key: 4 }, [B(s) === "ranking" ? (J(), Y("p", dc, j(B(r)("teacher.activityRanking")), 1)) : Q("", !0), B(o).length ? B(s) === "results" ? (J(), Y("table", pc, [X("thead", null, [X("tr", null, [
 				X("th", null, j(B(r)("common.code")), 1),
 				X("th", null, j(B(r)("common.attempts")), 1),
 				X("th", null, j(B(r)("common.bestScore")), 1),
@@ -4001,7 +4031,7 @@ var $s = { class: "actions" }, ec = ["disabled"], tc = ["disabled"], nc = ["aria
 				X("th", null, j(B(r)("common.status")), 1),
 				X("th", null, j(B(r)("teacher.markCompleted")), 1)
 			])]), X("tbody", null, [(J(!0), Y(K, null, W(B(o), (e) => (J(), Y("tr", { key: e.identity_id }, [
-				X("td", null, j(e.public_code), 1),
+				X("td", null, j(e.login_name || e.public_code), 1),
 				X("td", null, j(e.attempts), 1),
 				X("td", null, j(e.best_score ?? ""), 1),
 				X("td", null, j(e.last_score_at || ""), 1),
@@ -4013,21 +4043,21 @@ var $s = { class: "actions" }, ec = ["disabled"], tc = ["disabled"], nc = ["aria
 					"data-unmark-completed": e.completed ? B(a).id + ":" + e.identity_id : void 0,
 					disabled: B(f) || B(l),
 					onClick: (t) => B(h)(e)
-				}, j(B(r)(e.completed ? "teacher.unmarkCompleted" : "teacher.markCompleted")), 9, uc)])
-			]))), 128))])])) : (J(), Y("table", dc, [X("thead", null, [X("tr", null, [
+				}, j(B(r)(e.completed ? "teacher.unmarkCompleted" : "teacher.markCompleted")), 9, mc)])
+			]))), 128))])])) : (J(), Y("table", hc, [X("thead", null, [X("tr", null, [
 				X("th", null, j(B(r)("common.code")), 1),
 				X("th", null, j(B(r)("common.score")), 1),
 				X("th", null, j(B(r)("common.date")), 1)
 			])]), X("tbody", null, [(J(!0), Y(K, null, W(B(o), (e, t) => (J(), Y("tr", { key: t }, [
-				X("td", null, j(e.public_code), 1),
+				X("td", null, j(e.login_name || e.public_code), 1),
 				X("td", null, j(e.score), 1),
 				X("td", null, j(e.ts), 1)
-			]))), 128))])])) : (J(), Y("p", cc, j(B(r)("common.tableEmpty")), 1))], 64)) : Q("", !0)
-		], 10, nc)], 64));
+			]))), 128))])])) : (J(), Y("p", fc, j(B(r)("common.tableEmpty")), 1))], 64)) : Q("", !0)
+		], 10, oc)], 64));
 	}
 };
 // services/portal/src/teacher/resourceAssignment.js
-function pc(e, t, n = window.location) {
+function _c(e, t, n = window.location) {
 	if (typeof e.external_id != "string" || !e.external_id) throw Error("invalid_resource");
 	let r = e.play_url || e.source_url || e.reuse_url || e.download_url || "", i = "";
 	if (r) {
@@ -4051,7 +4081,7 @@ function pc(e, t, n = window.location) {
 	};
 }
 // services/portal/src/teacher/useResources.js
-function mc(e, t, n) {
+function vc(e, t, n) {
 	let r = /* @__PURE__ */ Wt({
 		teacher: !1,
 		group: null,
@@ -4088,7 +4118,7 @@ function mc(e, t, n) {
 		if (!v.length || !i && !s.value) return;
 		let y;
 		try {
-			y = v.map((e) => pc(e, c));
+			y = v.map((e) => _c(e, c));
 		} catch {
 			d.value = "teacher.invalidResource";
 			return;
@@ -4140,26 +4170,26 @@ function mc(e, t, n) {
 	};
 }
 // services/portal/src/teacher/ResourcesPanel.vue
-var hc = ["placeholder"], gc = { class: "actions" }, _c = ["disabled"], vc = ["disabled"], yc = ["disabled"], bc = { key: 0 }, xc = ["aria-busy"], Sc = {
+var yc = ["placeholder"], bc = { class: "actions" }, xc = ["disabled"], Sc = ["disabled"], Cc = ["disabled"], wc = { key: 0 }, Tc = ["aria-busy"], Ec = {
 	key: 0,
 	role: "status"
-}, Cc = {
+}, Dc = {
 	key: 1,
 	role: "status"
-}, wc = {
+}, Oc = {
 	key: 2,
 	role: "status"
-}, Tc = { key: 3 }, Ec = {
+}, kc = { key: 3 }, Ac = {
 	key: 4,
 	class: "hint"
-}, Dc = {
+}, jc = {
 	key: 5,
 	class: "cards"
-}, Oc = [
+}, Mc = [
 	"data-assign-resource",
 	"disabled",
 	"onClick"
-], kc = {
+], Nc = {
 	__name: "ResourcesPanel",
 	props: {
 		api: Function,
@@ -4167,7 +4197,7 @@ var hc = ["placeholder"], gc = { class: "actions" }, _c = ["disabled"], vc = ["d
 		onAssigned: Function
 	},
 	setup(e, { expose: t }) {
-		let n = e, r = $a(), { context: i, search: a, rows: o, loaded: s, basket: c, loading: l, pending: u, feedback: d, completedCount: f, unavailable: p, setContext: m, load: h, assign: g } = mc(n.api, n.onSessionExpired, n.onAssigned);
+		let n = e, r = $a(), { context: i, search: a, rows: o, loaded: s, basket: c, loading: l, pending: u, feedback: d, completedCount: f, unavailable: p, setContext: m, load: h, assign: g } = vc(n.api, n.onSessionExpired, n.onAssigned);
 		return t({ setContext: m }), (e, t) => (J(), Y(K, null, [
 			X("form", {
 				class: "grid-fields",
@@ -4177,13 +4207,13 @@ var hc = ["placeholder"], gc = { class: "actions" }, _c = ["disabled"], vc = ["d
 				"onUpdate:modelValue": t[0] ||= (e) => /* @__PURE__ */ R(a) ? a.value = e : null,
 				type: "search",
 				placeholder: B(r)("teacher.resourcesPlaceholder")
-			}, null, 8, hc), [[Ra, B(a)]])]), X("div", gc, [
+			}, null, 8, yc), [[Ra, B(a)]])]), X("div", bc, [
 				X("button", {
 					id: "searchResources",
 					type: "submit",
 					class: "secondary",
 					disabled: B(u) || !B(i).resourcesEnabled
-				}, j(B(r)("teacher.resourcesButton")), 9, _c),
+				}, j(B(r)("teacher.resourcesButton")), 9, xc),
 				B(i).favoritesEnabled === !1 ? Q("", !0) : (J(), Y("button", {
 					key: 0,
 					id: "loadFavoriteResources",
@@ -4191,25 +4221,25 @@ var hc = ["placeholder"], gc = { class: "actions" }, _c = ["disabled"], vc = ["d
 					class: "secondary",
 					disabled: B(u) || !B(i).teacher || !B(i).resourcesEnabled,
 					onClick: t[1] ||= (e) => B(h)(!0)
-				}, j(B(r)("teacher.favoritesButton")), 9, vc)),
+				}, j(B(r)("teacher.favoritesButton")), 9, Sc)),
 				B(i).favoritesEnabled === !1 ? Q("", !0) : (J(), Y("button", {
 					key: 1,
 					id: "assignFavoriteResources",
 					type: "button",
 					disabled: B(p) || !B(c) || !B(o).length,
 					onClick: t[2] ||= (e) => B(g)()
-				}, j(B(r)("teacher.assignBasket")), 9, yc))
+				}, j(B(r)("teacher.assignBasket")), 9, Cc))
 			])], 32),
-			B(i).teacher && B(i).group ? (J(), Y("p", bc, [Z(j(B(r)("teacher.groupSelected")) + " ", 1), X("strong", null, j(B(i).group.label || B(i).group.group_code || B(i).group.name), 1)])) : Q("", !0),
+			B(i).teacher && B(i).group ? (J(), Y("p", wc, [Z(j(B(r)("teacher.groupSelected")) + " ", 1), X("strong", null, j(B(i).group.label || B(i).group.group_code || B(i).group.name), 1)])) : Q("", !0),
 			X("div", {
 				id: "resourcesOutput",
 				class: A(["output", { empty: !B(o).length }]),
 				"aria-busy": B(l) || B(u)
 			}, [
-				B(d) ? (J(), Y("p", Sc, j(B(r)(B(d), { count: B(f) })), 1)) : Q("", !0),
-				B(u) ? (J(), Y("p", Cc, j(B(r)("teacher.assigningBasket")), 1)) : B(l) ? (J(), Y("p", wc, j(B(r)("teacher.resourcesLoading")), 1)) : !B(o).length && !B(d) ? (J(), Y("p", Tc, j(B(r)(B(s) ? "teacher.resourcesEmpty" : "teacher.resourcesHint")), 1)) : Q("", !0),
-				B(c) && B(o).length ? (J(), Y("p", Ec, j(B(r)("teacher.basketHint", { count: B(o).length })), 1)) : Q("", !0),
-				B(o).length ? (J(), Y("div", Dc, [(J(!0), Y(K, null, W(B(o), (e, t) => (J(), Y("article", {
+				B(d) ? (J(), Y("p", Ec, j(B(r)(B(d), { count: B(f) })), 1)) : Q("", !0),
+				B(u) ? (J(), Y("p", Dc, j(B(r)("teacher.assigningBasket")), 1)) : B(l) ? (J(), Y("p", Oc, j(B(r)("teacher.resourcesLoading")), 1)) : !B(o).length && !B(d) ? (J(), Y("p", kc, j(B(r)(B(s) ? "teacher.resourcesEmpty" : "teacher.resourcesHint")), 1)) : Q("", !0),
+				B(c) && B(o).length ? (J(), Y("p", Ac, j(B(r)("teacher.basketHint", { count: B(o).length })), 1)) : Q("", !0),
+				B(o).length ? (J(), Y("div", jc, [(J(!0), Y(K, null, W(B(o), (e, t) => (J(), Y("article", {
 					key: t,
 					class: "card"
 				}, [
@@ -4221,24 +4251,24 @@ var hc = ["placeholder"], gc = { class: "actions" }, _c = ["disabled"], vc = ["d
 						"data-assign-resource": e.external_id,
 						disabled: B(p),
 						onClick: (t) => B(g)(e)
-					}, j(B(r)("teacher.assignResource")), 9, Oc)
+					}, j(B(r)("teacher.assignResource")), 9, Mc)
 				]))), 128))])) : Q("", !0)
-			], 10, xc)
+			], 10, Tc)
 		], 64));
 	}
-}, Ac = {
+}, Pc = {
 	key: 0,
 	id: "adminGroups",
 	class: "panel teacher-collapsible"
-}, jc = { class: "panel-summary" }, Mc = { class: "eyebrow" }, Nc = ["aria-busy"], Pc = { class: "hint" }, Fc = {
+}, Fc = { class: "panel-summary" }, Ic = { class: "eyebrow" }, Lc = ["aria-busy"], Rc = { class: "hint" }, zc = {
 	key: 0,
 	role: "alert"
-}, Ic = ["aria-label"], Lc = { class: "hint" }, Rc = ["role"], zc = { key: 1 }, Bc = ["disabled"], Vc = { class: "actions" }, Hc = ["disabled"], Uc = { key: 0 }, Wc = { key: 1 }, Gc = { key: 0 }, Kc = { key: 1 }, qc = [
+}, Bc = ["aria-label"], Vc = { class: "hint" }, Hc = ["role"], Uc = { key: 1 }, Wc = ["disabled"], Gc = { class: "actions" }, Kc = ["disabled"], qc = { key: 0 }, Jc = { key: 1 }, Yc = { key: 0 }, Xc = { key: 1 }, Zc = [
 	"data-admin-group",
 	"aria-pressed",
 	"disabled",
 	"onClick"
-], Jc = ["aria-label"], Yc = { class: "actions" }, Xc = ["disabled"], Zc = {
+], Qc = ["aria-label"], $c = { class: "actions" }, el = ["disabled"], tl = {
 	__name: "AdminGroupsPanel",
 	props: {
 		api: Function,
@@ -4315,36 +4345,36 @@ var hc = ["placeholder"], gc = { class: "actions" }, _c = ["disabled"], vc = ["d
 		}
 		return t({ setContext: _ }), U(() => {
 			g = !1, h++;
-		}), (t, n) => i.value ? (J(), Y("details", Ac, [X("summary", jc, [X("span", Mc, j(B(r)("admin.groupsEyebrow")), 1), X("strong", null, j(B(r)("admin.groupsTitle")), 1)]), X("div", {
+		}), (t, n) => i.value ? (J(), Y("details", Pc, [X("summary", Fc, [X("span", Ic, j(B(r)("admin.groupsEyebrow")), 1), X("strong", null, j(B(r)("admin.groupsTitle")), 1)]), X("div", {
 			class: "panel-content",
 			"aria-busy": s.value
 		}, [
-			X("p", Pc, j(B(r)("admin.groupsHint")), 1),
-			c.value ? (J(), Y("p", Fc, j(B(r)(c.value)), 1)) : Q("", !0),
+			X("p", Rc, j(B(r)("admin.groupsHint")), 1),
+			c.value ? (J(), Y("p", zc, j(B(r)(c.value)), 1)) : Q("", !0),
 			X("div", {
 				class: "panel",
 				"aria-label": B(r)("admin.transferTitle")
 			}, [
 				X("h3", null, j(B(r)("admin.transferTitle")), 1),
-				X("p", Lc, j(B(r)("admin.transferHint")), 1),
+				X("p", Vc, j(B(r)("admin.transferHint")), 1),
 				p.value ? (J(), Y("p", {
 					key: 0,
 					role: p.value === "admin.transferSaved" ? "status" : "alert"
-				}, j(B(r)(p.value)), 9, Rc)) : Q("", !0),
-				u.value === null ? Q("", !0) : (J(), Y("label", zc, [On(X("input", {
+				}, j(B(r)(p.value)), 9, Hc)) : Q("", !0),
+				u.value === null ? Q("", !0) : (J(), Y("label", Uc, [On(X("input", {
 					"onUpdate:modelValue": n[0] ||= (e) => d.value = e,
 					type: "checkbox",
 					disabled: f.value
-				}, null, 8, Bc), [[za, d.value]]), Z(" " + j(B(r)("admin.transferEnable")), 1)])),
-				X("div", Vc, [X("button", {
+				}, null, 8, Wc), [[za, d.value]]), Z(" " + j(B(r)("admin.transferEnable")), 1)])),
+				X("div", Gc, [X("button", {
 					id: "adminSaveTransfer",
 					type: "button",
 					class: "secondary",
 					disabled: f.value || u.value === null || d.value === u.value,
 					onClick: y
-				}, j(B(r)("admin.transferSave")), 9, Hc)])
-			], 8, Ic),
-			X("div", { class: A(["output", { empty: !a.value.length }]) }, [a.value.length ? (J(), Y("table", Wc, [X("thead", null, [X("tr", null, [
+				}, j(B(r)("admin.transferSave")), 9, Kc)])
+			], 8, Bc),
+			X("div", { class: A(["output", { empty: !a.value.length }]) }, [a.value.length ? (J(), Y("table", Jc, [X("thead", null, [X("tr", null, [
 				X("th", null, j(B(r)("teacher.groupOpaque")), 1),
 				X("th", null, j(B(r)("admin.owner")), 1),
 				X("th", null, j(B(r)("admin.collaborators")), 1),
@@ -4352,8 +4382,8 @@ var hc = ["placeholder"], gc = { class: "actions" }, _c = ["disabled"], vc = ["d
 				X("th", null, j(B(r)("admin.manage")), 1)
 			])]), X("tbody", null, [(J(!0), Y(K, null, W(a.value, (e) => (J(), Y("tr", { key: e.id }, [
 				X("td", null, [
-					e.label ? (J(), Y("strong", Gc, j(e.label), 1)) : Q("", !0),
-					e.label ? (J(), Y("span", Kc, " · ")) : Q("", !0),
+					e.label ? (J(), Y("strong", Yc, j(e.label), 1)) : Q("", !0),
+					e.label ? (J(), Y("span", Xc, " · ")) : Q("", !0),
 					Z(j(e.group_code), 1)
 				]),
 				X("td", null, j(e.owner_id || B(r)("admin.noOwner")), 1),
@@ -4366,8 +4396,8 @@ var hc = ["placeholder"], gc = { class: "actions" }, _c = ["disabled"], vc = ["d
 					"aria-pressed": o.value?.id === e.id,
 					disabled: s.value,
 					onClick: (t) => b(e)
-				}, j(B(r)("admin.manage")), 9, qc)])
-			]))), 128))])])) : (J(), Y("p", Uc, j(B(r)("common.tableEmpty")), 1))], 2),
+				}, j(B(r)("admin.manage")), 9, Zc)])
+			]))), 128))])])) : (J(), Y("p", qc, j(B(r)("common.tableEmpty")), 1))], 2),
 			o.value ? (J(), Y("section", {
 				key: 1,
 				"aria-label": B(r)("admin.selectedGroup", { group: o.value.group_code })
@@ -4379,17 +4409,17 @@ var hc = ["placeholder"], gc = { class: "actions" }, _c = ["disabled"], vc = ["d
 					api: e.api,
 					"on-session-expired": e.onSessionExpired
 				}, null, 8, ["api", "on-session-expired"]),
-				X("div", Yc, [X("button", {
+				X("div", $c, [X("button", {
 					id: "adminDeleteGroup",
 					type: "button",
 					class: "danger",
 					disabled: s.value,
 					onClick: x
-				}, j(B(r)("teacher.deleteGroup")), 9, Xc)])
-			], 8, Jc)) : Q("", !0)
-		], 8, Nc)])) : Q("", !0);
+				}, j(B(r)("teacher.deleteGroup")), 9, el)])
+			], 8, Qc)) : Q("", !0)
+		], 8, Lc)])) : Q("", !0);
 	}
-}, Qc = ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.odg,.txt,.md,.csv,.png,.jpg,.jpeg,.webp,.gif,.mp3,.ogg,.wav,.m4a,.mp4,.webm,.epub,.zip", $c = /* @__PURE__ */ new Set([
+}, nl = ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.odg,.txt,.md,.csv,.png,.jpg,.jpeg,.webp,.gif,.mp3,.ogg,.wav,.m4a,.mp4,.webm,.epub,.zip", rl = /* @__PURE__ */ new Set([
 	"file_too_large",
 	"files_quota_exceeded",
 	"files_count_limit",
@@ -4402,7 +4432,7 @@ var hc = ["placeholder"], gc = { class: "actions" }, _c = ["disabled"], vc = ["d
 	"files_busy",
 	"upload_rate_limit"
 ]);
-function el(e, t, n) {
+function il(e, t, n) {
 	let r = /* @__PURE__ */ Wt({
 		enabled: !1,
 		groupId: "",
@@ -4433,7 +4463,7 @@ function el(e, t, n) {
 		}
 	}
 	function E(e) {
-		i.value = [], l.value = !1, e.status === 401 ? (f.value = "files.sessionExpired", n?.()) : f.value = "files.error." + ($c.has(e.message) ? e.message : "operation");
+		i.value = [], l.value = !1, e.status === 401 ? (f.value = "files.sessionExpired", n?.()) : f.value = "files.error." + (rl.has(e.message) ? e.message : "operation");
 	}
 	async function D(e = !0) {
 		if (!r.value.enabled || !r.value.groupId) return;
@@ -4567,25 +4597,25 @@ function el(e, t, n) {
 	};
 }
 // services/portal/src/files/ClassroomFilesBrowser.vue
-var tl = { key: 0 }, nl = { class: "actions" }, rl = ["aria-pressed"], il = ["aria-pressed"], al = ["disabled"], ol = {
+var al = { key: 0 }, ol = { class: "actions" }, sl = ["aria-pressed"], cl = ["aria-pressed"], ll = ["disabled"], ul = {
 	key: 0,
 	class: "hint"
-}, sl = {
+}, dl = {
 	key: 1,
 	role: "status"
-}, cl = {
+}, fl = {
 	key: 2,
 	role: "status",
 	"data-files-feedback": ""
-}, ll = { key: 3 }, ul = [
+}, pl = { key: 3 }, ml = [
 	"value",
 	"max",
 	"aria-label"
-], dl = { class: "hint" }, fl = { key: 0 }, pl = { class: "actions" }, ml = ["aria-disabled"], hl = ["accept", "disabled"], gl = ["aria-disabled"], _l = ["disabled"], vl = { role: "status" }, yl = [
+], hl = { class: "hint" }, gl = { key: 0 }, _l = { class: "actions" }, vl = ["aria-disabled"], yl = ["accept", "disabled"], bl = ["aria-disabled"], xl = ["disabled"], Sl = { role: "status" }, Cl = [
 	"value",
 	"max",
 	"aria-label"
-], bl = { key: 3 }, xl = { class: "file-list" }, Sl = ["data-classroom-file"], Cl = { key: 0 }, wl = { class: "actions" }, Tl = ["href", "aria-disabled"], El = ["disabled", "onClick"], Dl = {
+], wl = { key: 3 }, Tl = { class: "file-list" }, El = ["data-classroom-file"], Dl = { key: 0 }, Ol = { class: "actions" }, kl = ["href", "aria-disabled"], Al = ["disabled", "onClick"], jl = {
 	__name: "ClassroomFilesBrowser",
 	props: {
 		api: Function,
@@ -4598,7 +4628,7 @@ var tl = { key: 0 }, nl = { class: "actions" }, rl = ["aria-pressed"], il = ["ar
 		}
 	},
 	setup(e) {
-		let t = e, n = $a(), { settings: r, usage: i, tab: a, ready: o, loading: s, pending: c, feedback: l, done: u, total: d, search: f, visible: p, disabled: m, base: h, setContext: g, load: _, toggle: v, upload: y, remove: b, drop: x } = el(t.api, n, t.onSessionExpired);
+		let t = e, n = $a(), { settings: r, usage: i, tab: a, ready: o, loading: s, pending: c, feedback: l, done: u, total: d, search: f, visible: p, disabled: m, base: h, setContext: g, load: _, toggle: v, upload: y, remove: b, drop: x } = il(t.api, n, t.onSessionExpired);
 		Nn(() => [
 			t.enabled,
 			t.groupId,
@@ -4620,32 +4650,32 @@ var tl = { key: 0 }, nl = { class: "actions" }, rl = ["aria-pressed"], il = ["ar
 		}, [
 			X("summary", null, [X("strong", null, j(B(n)("files.title")), 1)]),
 			X("p", null, j(B(n)(S.value ? "files.studentHint" : "files.teacherHint")), 1),
-			!e.enabled || !e.groupId ? (J(), Y("p", tl, j(B(n)("files.selectGroup")), 1)) : (J(), Y(K, { key: 1 }, [
-				X("div", nl, [
+			!e.enabled || !e.groupId ? (J(), Y("p", al, j(B(n)("files.selectGroup")), 1)) : (J(), Y(K, { key: 1 }, [
+				X("div", ol, [
 					X("button", {
 						type: "button",
 						"data-files-tab": "shared",
 						"aria-pressed": B(a) === "shared",
 						onClick: i[0] ||= (e) => a.value = "shared"
-					}, j(B(n)("files.shared")), 9, rl),
+					}, j(B(n)("files.shared")), 9, sl),
 					X("button", {
 						type: "button",
 						"data-files-tab": "submission",
 						"aria-pressed": B(a) === "submission",
 						onClick: i[1] ||= (e) => a.value = "submission"
-					}, j(B(n)(S.value ? "files.mine" : "files.submissions")), 9, il),
+					}, j(B(n)(S.value ? "files.mine" : "files.submissions")), 9, cl),
 					X("button", {
 						type: "button",
 						class: "secondary",
 						"data-files-refresh": "",
 						disabled: B(m),
 						onClick: i[2] ||= (e) => B(_)()
-					}, j(B(n)("files.refresh")), 9, al)
+					}, j(B(n)("files.refresh")), 9, ll)
 				]),
-				S.value && B(a) === "submission" ? (J(), Y("p", ol, j(B(n)("files.privateHint")), 1)) : Q("", !0),
-				B(s) ? (J(), Y("p", sl, j(B(n)("files.loading")), 1)) : Q("", !0),
-				B(l) ? (J(), Y("p", cl, j(B(n)(B(l), { count: B(u) })), 1)) : Q("", !0),
-				B(u) && B(l) && B(l) !== "files.saved" ? (J(), Y("p", ll, j(B(n)("files.partial", { count: B(u) })), 1)) : Q("", !0),
+				S.value && B(a) === "submission" ? (J(), Y("p", ul, j(B(n)("files.privateHint")), 1)) : Q("", !0),
+				B(s) ? (J(), Y("p", dl, j(B(n)("files.loading")), 1)) : Q("", !0),
+				B(l) ? (J(), Y("p", fl, j(B(n)(B(l), { count: B(u) })), 1)) : Q("", !0),
+				B(u) && B(l) && B(l) !== "files.saved" ? (J(), Y("p", pl, j(B(n)("files.partial", { count: B(u) })), 1)) : Q("", !0),
 				B(o) ? (J(), Y(K, { key: 4 }, [
 					X("p", null, j(B(n)("files.quota", {
 						used: T(w.value),
@@ -4655,25 +4685,25 @@ var tl = { key: 0 }, nl = { class: "actions" }, rl = ["aria-pressed"], il = ["ar
 						value: w.value || 0,
 						max: ee.value || 1,
 						"aria-label": B(n)("files.space")
-					}, null, 8, ul),
-					X("p", dl, j(B(n)("files.limit", { limit: T(B(r).max_file_bytes) })), 1),
-					S.value && !B(r).students_can_upload ? (J(), Y("p", fl, j(B(n)("files.uploadDisabled")), 1)) : Q("", !0),
+					}, null, 8, ml),
+					X("p", hl, j(B(n)("files.limit", { limit: T(B(r).max_file_bytes) })), 1),
+					S.value && !B(r).students_can_upload ? (J(), Y("p", gl, j(B(n)("files.uploadDisabled")), 1)) : Q("", !0),
 					C.value || B(c) ? (J(), Y("div", {
 						key: 1,
 						class: "files-upload",
 						onDragover: i[3] ||= Ga(() => {}, ["prevent"]),
 						onDrop: i[4] ||= Ga((e) => C.value && B(x)(e), ["prevent"])
-					}, [X("p", null, j(B(n)("files.drop")), 1), X("div", pl, [X("label", {
+					}, [X("p", null, j(B(n)("files.drop")), 1), X("div", _l, [X("label", {
 						class: "button-link",
 						"aria-disabled": !C.value
 					}, [Z(j(B(n)("files.choose")), 1), X("input", {
 						"data-files-input": "",
 						type: "file",
 						multiple: "",
-						accept: B(Qc),
+						accept: B(nl),
 						disabled: !C.value,
 						onChange: E
-					}, null, 40, hl)], 8, ml), X("label", {
+					}, null, 40, yl)], 8, vl), X("label", {
 						class: "button-link secondary",
 						"aria-disabled": !C.value
 					}, [Z(j(B(n)("files.chooseFolder")), 1), X("input", {
@@ -4683,8 +4713,8 @@ var tl = { key: 0 }, nl = { class: "actions" }, rl = ["aria-pressed"], il = ["ar
 						webkitdirectory: "",
 						disabled: !C.value,
 						onChange: E
-					}, null, 40, _l)], 8, gl)])], 32)) : Q("", !0),
-					B(c) ? (J(), Y(K, { key: 2 }, [X("p", vl, j(B(n)("files.progress", {
+					}, null, 40, xl)], 8, bl)])], 32)) : Q("", !0),
+					B(c) ? (J(), Y(K, { key: 2 }, [X("p", Sl, j(B(n)("files.progress", {
 						done: B(u),
 						total: B(d)
 					})), 1), X("progress", {
@@ -4694,34 +4724,34 @@ var tl = { key: 0 }, nl = { class: "actions" }, rl = ["aria-pressed"], il = ["ar
 							done: B(u),
 							total: B(d)
 						})
-					}, null, 8, yl)], 64)) : Q("", !0),
+					}, null, 8, Cl)], 64)) : Q("", !0),
 					X("label", null, [Z(j(B(n)("files.search")), 1), On(X("input", {
 						"onUpdate:modelValue": i[5] ||= (e) => /* @__PURE__ */ R(f) ? f.value = e : null,
 						type: "search",
 						"data-files-search": ""
 					}, null, 512), [[Ra, B(f)]])]),
-					!B(p).length && !B(s) ? (J(), Y("p", bl, j(B(n)("files.empty")), 1)) : Q("", !0),
-					X("ul", xl, [(J(!0), Y(K, null, W(B(p), (e) => (J(), Y("li", {
+					!B(p).length && !B(s) ? (J(), Y("p", wl, j(B(n)("files.empty")), 1)) : Q("", !0),
+					X("ul", Tl, [(J(!0), Y(K, null, W(B(p), (e) => (J(), Y("li", {
 						key: e.id,
 						"data-classroom-file": e.id
-					}, [X("div", null, [X("strong", null, j(e.relative_path), 1), X("small", null, [Z(j(T(e.size)) + " MiB", 1), !S.value && e.public_code ? (J(), Y("span", Cl, " · " + j(e.public_code), 1)) : Q("", !0)])]), X("div", wl, [X("a", {
+					}, [X("div", null, [X("strong", null, j(e.relative_path), 1), X("small", null, [Z(j(T(e.size)) + " MiB", 1), !S.value && (e.login_name || e.public_code) ? (J(), Y("span", Dl, " · " + j(e.login_name || e.public_code), 1)) : Q("", !0)])]), X("div", Ol, [X("a", {
 						href: B(m) ? void 0 : B(h) + "/" + encodeURIComponent(e.id) + "/download",
 						class: "button-link secondary",
 						"aria-disabled": B(m),
 						"data-file-download": ""
-					}, j(B(n)("files.download")), 9, Tl), !S.value || e.scope === "submission" ? (J(), Y("button", {
+					}, j(B(n)("files.download")), 9, kl), !S.value || e.scope === "submission" ? (J(), Y("button", {
 						key: 0,
 						type: "button",
 						class: "secondary",
 						disabled: B(m),
 						"data-file-delete": "",
 						onClick: (t) => B(b)(e)
-					}, j(B(n)("files.delete")), 9, El)) : Q("", !0)])], 8, Sl))), 128))])
+					}, j(B(n)("files.delete")), 9, Al)) : Q("", !0)])], 8, El))), 128))])
 				], 64)) : Q("", !0)
 			], 64))
 		], 32));
 	}
-}, Ol = {
+}, Ml = {
 	__name: "ClassroomFilesPanel",
 	props: {
 		api: Function,
@@ -4735,7 +4765,7 @@ var tl = { key: 0 }, nl = { class: "actions" }, rl = ["aria-pressed"], il = ["ar
 		function r(e) {
 			n.value = e;
 		}
-		return t({ setContext: r }), (t, r) => (J(), fi(Dl, {
+		return t({ setContext: r }), (t, r) => (J(), fi(jl, {
 			api: e.api,
 			"on-session-expired": e.onSessionExpired,
 			enabled: n.value.teacher,
@@ -4749,31 +4779,31 @@ var tl = { key: 0 }, nl = { class: "actions" }, rl = ["aria-pressed"], il = ["ar
 	}
 };
 // services/portal/src/teacher/main.js
-function kl(e, t) {
+function Nl(e, t) {
 	return Ya(xo, t).mount(e);
 }
-function Al(e, t) {
+function Pl(e, t) {
 	return Ya(Uo, t).mount(e);
 }
-function jl(e, t) {
+function Fl(e, t) {
 	return Ya(as, t).mount(e);
 }
-function Ml(e, t) {
-	return Ya(Fs, t).mount(e);
-}
-function Nl(e, t) {
-	return Ya(Zs, t).mount(e);
-}
-function Pl(e, t) {
-	return Ya(fc, t).mount(e);
-}
-function Fl(e, t) {
-	return Ya(kc, t).mount(e);
-}
 function Il(e, t) {
-	return Ya(Zc, t).mount(e);
+	return Ya(zs, t).mount(e);
 }
 function Ll(e, t) {
-	return Ya(Ol, t).mount(e);
+	return Ya(tc, t).mount(e);
 }
-export { Il as mountAdminGroups, Nl as mountAssignments, Ll as mountClassroomFiles, Ml as mountCredentials, Al as mountGroups, kl as mountItineraries, jl as mountMembers, Fl as mountResources, Pl as mountResults };
+function Rl(e, t) {
+	return Ya(gc, t).mount(e);
+}
+function zl(e, t) {
+	return Ya(Nc, t).mount(e);
+}
+function Bl(e, t) {
+	return Ya(tl, t).mount(e);
+}
+function Vl(e, t) {
+	return Ya(Ml, t).mount(e);
+}
+export { Bl as mountAdminGroups, Ll as mountAssignments, Vl as mountClassroomFiles, Il as mountCredentials, Pl as mountGroups, Nl as mountItineraries, Fl as mountMembers, zl as mountResources, Rl as mountResults };

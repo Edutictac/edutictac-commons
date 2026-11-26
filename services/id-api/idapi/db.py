@@ -333,6 +333,17 @@ def _student_accounts(conn: sqlite3.Connection) -> None:
     conn.execute("CREATE INDEX IF NOT EXISTS idx_sessions_account ON student_sessions(account_id)")
 
 
+def _feature_settings(conn: sqlite3.Connection) -> None:
+    """Ajustos persistents de funcions que no depenen de l'entorn."""
+    conn.execute("""CREATE TABLE IF NOT EXISTS feature_settings (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        lliurex_login_enabled INTEGER NOT NULL DEFAULT 0
+            CHECK (lliurex_login_enabled IN (0, 1)),
+        updated_at TEXT NOT NULL DEFAULT '',
+        updated_by TEXT NOT NULL DEFAULT ''
+    )""")
+
+
 MIGRATIONS = [
     Migration(1, _baseline),
     Migration(2, _classroom_files),
@@ -340,6 +351,7 @@ MIGRATIONS = [
     Migration(4, _classroom_transfer),
     Migration(5, _classroom_transfer_settings),
     Migration(6, _student_accounts),
+    Migration(7, _feature_settings),
 ]
 SCHEMA_VERSION = MIGRATIONS[-1].version
 

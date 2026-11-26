@@ -171,3 +171,19 @@ def test_invalid_group_code_is_rejected(tmp_path):
     client = TestClient(app, headers={"X-Real-IP": "10.0.0.5"})
     assert client.post("/api/auth/lliurex/epoptes", json={}).json()["needs_group"] is True
     assert client.post("/api/student/lliurex/join", json={"group_code": "bad code"}).status_code == 400
+
+
+def test_admin_can_enable_and_persist_the_feature(tmp_path):
+    app, c = make_app(tmp_path, enabled=False)
+    c.auth.is_oidc_admin = lambda request: True
+    c.auth.oidc_cookie = lambda request: {"id": "oidc:admin"}
+    client = TestClient(app)
+    initial = client.get("/api/admin/lliurex/settings")
+    assert initial.status_code == 200
+    assert initial.json()["enabled"] is False
+    saved = client.put("/api/admin/lliurex/settings", json={"enabled": True})
+    assert saved.status_code == 200
+    assert saved.json()["enabled"] is True
+    assert c.settings.lliurex_login_enabled is True
+    with c.connect() as conn:
+        assert conn.execute("SELECT lliurex_login_enabled FROM feature_settings WHERE id=1").fetchone()[0] == 1

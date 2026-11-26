@@ -1,0 +1,86 @@
+# Pont d'Epoptes per a l'accés de l'alumnat
+
+> Estat: implementat en la branca `feature/lliurex-student-login`, pendent de
+> validació en un centre real. Quiosc pot continuar desactivat.
+
+## Per a què servix
+
+El pont escolta l'Epoptes de LliureX i oferix un socket Unix de root amb la
+mateixa política de permisos. Commons l'usa per a dos coses independents:
+
+- Quiosc, per a enviar ordes supervisades als equips.
+- L'accés de l'alumnat, per a llegir `user`, `uid`, `ip` i `mac` del client i
+  mapejar la IP d'origen de la petició al compte d'alumnat.
+
+No cal instal·lar res en els equips de l'alumnat. N'hi ha prou que tinguen el
+client d'Epoptes en marxa en la seua sessió gràfica.
+
+## Requisits
+
+- Epoptes instal·lat i en marxa en l'ordinador del professor.
+- `epoptes-client` en marxa en cada equip de l'alumnat.
+- El paquet de Commons amb la unitat `edutictac-quiosc-epoptes.socket`.
+- El socket muntat en el contenidor `id-api`:
+  `/run/edutictac-quiosc-epoptes/epoptes.socket`.
+- `EDUTICTAC_LLIUREX_LOGIN_ENABLED=1` o l'ajust activat des d'Administració.
+
+## Unitats i rutes
+
+- `edutictac-quiosc-epoptes.socket`: escolta el pont.
+- `edutictac-quiosc-prepare.path` i `edutictac-quiosc-prepare.service`:
+  preparen el pont quan detecten Epoptes.
+- `scripts/quiosc-epoptes-bridge.py`: comprova que el port 10000 és del dimoni
+  Epoptes de root i fa de passarel·la sense interpretar el protocol.
+- `/run/edutictac-quiosc-epoptes/epoptes.socket`: socket que munta el
+  contenidor.
+
+El nom de les unitats és històric (van nàixer amb Quiosc). No cal activar
+Quiosc perquè el pont existisca.
+
+## Comprovació
+
+Al servidor del professor:
+
+```bash
+systemctl status edutictac-quiosc-epoptes.socket --no-pager
+ls -l /run/edutictac-quiosc-epoptes/epoptes.socket
+ss -ltnp | grep 10000
+```
+
+Dins del contenidor (amb la imatge que ja inclou `inventory()` amb `user`/`ip`):
+
+```bash
+docker exec edutictac-commons-id-api-1 python3 -c \
+  "from quiosc.epoptes import Epoptes; print(Epoptes('/run/quiosc-epoptes/epoptes.socket', trusted_uid=0).inventory())"
+```
+
+Cada equip ha d'apareixer una sola vegada com a usuari (uid > 0). Les
+connexions de sistema (`uid=0`, `user=root`) es descarten.
+
+## Problemes coneguts
+
+- **El client de l'usuari no connecta**: el client de root pot crear abans
+  `/tmp/.epoptes_socat_<mes>` i deixar-lo sense permisos per a l'usuari. En la
+  VM es va resoldre retirant eixos fitxers i reiniciant el client de la sessió
+  gràfica. És una limitació del client de LliureX, no de Commons.
+- **Diverses sessions en el mateix equip**: Commons no decidix i demana codi +
+  PIN.
+- **IP diferent de la d'Epoptes**: NAT, proxy o IPv6 poden fer que la IP del
+  navegador no coincidisca amb `info.ip`. Commons no decidix i demana codi +
+  PIN.
+- **Compte genèric compartit**: tots els alumnes mapen al mateix usuari; no
+  usar este accés per a identificar individuals.
+- **Epoptes no autentica**: un alumne amb shell local podria executar un
+  client fals o manipular `user`. Per a avaluacions o dades sensibles, usar
+  codi + PIN o el mode fort amb agent per equip (apèndix del pla).
+
+## Quiosc i accés de l'alumnat
+
+Les dos funcions compartixen el pont, però no la sessió:
+
+- Quiosc exigix autorització docent i mode real.
+- L'accés de l'alumnat només necessita una sessió d'usuari d'Epoptes i la
+  funció activada en Administració.
+
+Desactivar Quiosc no desactiva el pont. Desactivar l'accés de l'alumnat no
+afecta Quiosc.

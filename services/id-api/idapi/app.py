@@ -152,6 +152,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     with c.connect() as conn:
         conn.execute("""INSERT OR IGNORE INTO classroom_transfer_settings
             (id, enabled) VALUES (1, ?)""", (int(settings.classroom_transfer_enabled),))
+        conn.execute("""INSERT OR IGNORE INTO feature_settings
+            (id, lliurex_login_enabled) VALUES (1, ?)""", (int(settings.lliurex_login_enabled),))
+        row = conn.execute("SELECT lliurex_login_enabled FROM feature_settings WHERE id = 1").fetchone()
+        settings.lliurex_login_enabled = bool(row["lliurex_login_enabled"])
     c.files.cleanup()
 
     app = FastAPI(title="EduTicTac ID API")
