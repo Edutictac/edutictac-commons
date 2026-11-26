@@ -1,8 +1,8 @@
 # EduTicTac Commons Stack Local
 
-Versió publicada d'imatges: [0.1.1-beta6.4](releases/0.1.1-beta6.4/README.md).
-Instal·lador amd64 publicat per a LliureX, Ubuntu i Debian: `0.1.1~beta6.4`.
-La beta6.4 incorpora el control administratiu del trasllat.
+Versió publicada d'imatges: [0.1.1-beta6.6](releases/0.1.1-beta6.6/README.md).
+Instal·lador amd64 publicat per a LliureX, Ubuntu i Debian: `0.1.1~beta6.6`.
+La beta6.6 incorpora l'accés de l'alumnat amb la sessió de LliureX (opcional) i el control administratiu del trasllat.
 En instal·lacions noves, el trasllat comença activat; Admin pot apagar-lo.
 La beta6.3 anterior el manté desactivat per defecte.
 La beta6.2.1 va incorporar la connexió del portal a la xarxa
