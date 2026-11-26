@@ -1,0 +1,11 @@
+{
+  "version": "0.1.1-beta6.6",
+  "package": "edutictac-commons",
+  "apt_version": "0.1.1~beta6.6",
+  "architecture": "amd64",
+  "source_revision": "61667dc72dfa8b795718c14e6df211e323eef517",
+  "sha256": "52a88e7532304931c7eae8ed53d0cbf41ee6548e34384cf6de1bd45e300b633d",
+  "size_bytes": 5960412,
+  "image_tag": "0.1.1-beta6.6",
+  "local_package_audit_passed": true
+}

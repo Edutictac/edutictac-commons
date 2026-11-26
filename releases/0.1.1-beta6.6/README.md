@@ -48,8 +48,17 @@ com a beta6.6 per no barrejar les dos línies.
 
 ## Artefactes
 
-Pendents de completar després de publicar:
-
-- imatges i digests (`images.json`, `compose.images.json`);
-- paquet `edutictac-commons 0.1.1~beta6.6` (`installer.json`);
-- verificació APT (`apt-verification.json`).
+- Font i versió: commit `61667dc72dfa8b795718c14e6df211e323eef517`.
+- Paquet APT `edutictac-commons 0.1.1~beta6.6` amd64, 5.960.412 bytes,
+  SHA-256 `52a88e7532304931c7eae8ed53d0cbf41ee6548e34384cf6de1bd45e300b633d`.
+  Firma InRelease, hash de l'índex i descàrrega pública verificats. Substituïx
+  `0.1.1~beta6.4`.
+- Imatges noves:
+  - id-api `registry.edutictac.es/edutictac/commons-id-api@sha256:6f57ca28a2aa81cf53d197314f247244779b44f4ebed7c6a8ef67b713fc0c8fc`
+  - portal `registry.edutictac.es/edutictac/commons-portal@sha256:97f583666c171af4b7a7f2f9145fef62ce549c65b50254fcffe6170a4e12223e`
+  - admin `registry.edutictac.es/edutictac/commons-admin@sha256:5054a78f086c2e97a8ef618c48c3ac23954556bdb40d4f462a96652e32ffa1ea`
+- Play, Blocs, Llibres, Recursos i Recursos API conserven els digests de
+  beta6.4; s'han retagat a beta6.6.
+- Manifests: `images.json`, `compose.images.json`, `installer.json` i
+  `apt-verification.json`.
+- No s'ha desplegat producció; només s'han publicat APT, registre i Git.

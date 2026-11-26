@@ -1,0 +1,10 @@
+{
+  "distribution": "stable",
+  "package": "edutictac-commons",
+  "version": "0.1.1~beta6.6",
+  "sha256": "52a88e7532304931c7eae8ed53d0cbf41ee6548e34384cf6de1bd45e300b633d",
+  "inrelease_signature_valid": true,
+  "index_sha256_valid": true,
+  "public_package_sha256_valid": true,
+  "supersedes_package_version": "0.1.1~beta6.4"
+}

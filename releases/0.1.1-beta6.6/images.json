@@ -1,0 +1,40 @@
+{
+  "version": "0.1.1-beta6.6",
+  "source_revisions": {
+    "commons": "61667dc72dfa8b795718c14e6df211e323eef517",
+    "recursos": "682f674c06be4ce1c27d498b064d900387233251",
+    "recursos-api": "cbb19cd8d544fdf0b71d6be065227ff4772aa6e6",
+    "blocs": "b6cd110e6af32f23c6c004ebe506ff9b37e291b5",
+    "llibres": "e858594e48c0cc88a2d942a2be04987fc0cf4d0c"
+  },
+  "images": {
+    "authentik-postgresql": "postgres@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea",
+    "authentik-server": "ghcr.io/goauthentik/server@sha256:ab9b4e8cc4ab3f8d1198d2db6aeea66bafea1963b3f2843589e0d163f97d9849",
+    "authentik-worker": "ghcr.io/goauthentik/server@sha256:ab9b4e8cc4ab3f8d1198d2db6aeea66bafea1963b3f2843589e0d163f97d9849",
+    "eduhoot": "registry.edutictac.es/edutictac/eduhoot@sha256:473d3e0bdaf10846bf78ab5285e759f16ee2820b1f2bd8f9d4f0b16dce346bd7",
+    "eduhoot-mongo": "mongo@sha256:c53852c00c23ca9f23fc39690350ffa9a80e3642fe8f96879726d8da0abe80a7",
+    "id-api": "registry.edutictac.es/edutictac/commons-id-api@sha256:6f57ca28a2aa81cf53d197314f247244779b44f4ebed7c6a8ef67b713fc0c8fc",
+    "portal": "registry.edutictac.es/edutictac/commons-portal@sha256:97f583666c171af4b7a7f2f9145fef62ce549c65b50254fcffe6170a4e12223e",
+    "admin": "registry.edutictac.es/edutictac/commons-admin@sha256:5054a78f086c2e97a8ef618c48c3ac23954556bdb40d4f462a96652e32ffa1ea",
+    "play": "registry.edutictac.es/edutictac/commons-play@sha256:5ac86c85be2262382c734a30015c8b666401eda22829c7d8eef7fa6cc20a76d8",
+    "blocs": "registry.edutictac.es/edutictac/commons-blocs@sha256:774ec1ab31fd5d0904ec327062eed7bb0e3a3b327aa0298640fd89cc95ec0009",
+    "llibres": "registry.edutictac.es/edutictac/commons-llibres@sha256:783639f060f6be438efabf21a5b304f169b65fcafabb87bee02153626c719f1b",
+    "recursos": "registry.edutictac.es/edutictac/recursos@sha256:ab5d7b7fa70055634defe439b70f84fbfc80031761937415c1efd6cf9020502b",
+    "recursos-api": "registry.edutictac.es/edutictac/recursos-api@sha256:3a76bef06e2d2971b156d1f3b2fc0f34a628b46a6a85d6dd059f603251bade2c"
+  },
+  "platforms": {
+    "authentik-postgresql": "linux/amd64",
+    "authentik-server": "linux/amd64",
+    "authentik-worker": "linux/amd64",
+    "eduhoot": "linux/amd64",
+    "eduhoot-mongo": "linux/amd64",
+    "id-api": "linux/amd64",
+    "portal": "linux/amd64",
+    "admin": "linux/amd64",
+    "play": "linux/amd64",
+    "blocs": "linux/amd64",
+    "llibres": "linux/amd64",
+    "recursos": "linux/amd64",
+    "recursos-api": "linux/amd64"
+  }
+}
