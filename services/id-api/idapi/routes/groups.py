@@ -267,6 +267,7 @@ def regenerate_pin(identity_id: str, request: Request, pin_length: int = Query(4
             SET pin_hash = ?, updated_at = ?, pin_rotated_at = ?
             WHERE id = ?
               AND active = 1
+              AND auth_source = 'pin'
               AND group_id IN (SELECT g.id FROM groups g WHERE {member_of("g.id")})
             """,
             (c.hash_pin(pin), ts, ts, identity_id, *teacher_params(teacher_id)),
@@ -368,10 +369,11 @@ def teacher_identities(request: Request, limit: int = Query(200, ge=1, le=500), 
     with c.connect() as conn:
         rows = conn.execute(
             f"""
-            SELECT i.id, i.public_code, i.active, i.created_at, i.pin_rotated_at,
+            SELECT i.id, i.public_code, a.login_name, i.auth_source, i.active, i.created_at, i.pin_rotated_at,
                    g.id AS group_id, g.name AS group_name, g.tenant_id
             FROM student_identities i
             JOIN groups g ON g.id = i.group_id
+            LEFT JOIN student_accounts a ON a.id = i.account_id
             WHERE i.active = 1
               AND {member_of("g.id")}
             ORDER BY i.created_at DESC, i.public_code
@@ -389,12 +391,14 @@ def teacher_identity_by_code(public_code: str, request: Request, c: Commons = De
     with c.connect() as conn:
         row = conn.execute(
             f"""
-            SELECT i.id, i.public_code, i.active, i.created_at, i.pin_rotated_at,
+            SELECT i.id, i.public_code, a.login_name, i.auth_source, i.active, i.created_at, i.pin_rotated_at,
                    g.id AS group_id, g.name AS group_name, g.tenant_id
             FROM student_identities i
             JOIN groups g ON g.id = i.group_id
+            LEFT JOIN student_accounts a ON a.id = i.account_id
             WHERE i.public_code = ?
               AND i.active = 1
+              AND i.auth_source = 'pin'
               AND {member_of("g.id")}
             """,
             (code, *teacher_params(teacher_id)),
@@ -412,7 +416,7 @@ def printable_cards(group_id: str, request: Request, c: Commons = Depends(common
         rows = conn.execute(
             """
             SELECT id, public_code, avatar_icon FROM student_identities
-            WHERE group_id = ? AND active = 1
+            WHERE group_id = ? AND active = 1 AND auth_source = 'pin'
             ORDER BY public_code
             """,
             (group_id,),
@@ -451,7 +455,7 @@ def export_codes_csv(group_id: str, request: Request, c: Commons = Depends(commo
             """
             SELECT i.public_code, g.name FROM student_identities i
             JOIN groups g ON g.id = i.group_id
-            WHERE i.group_id = ? AND i.active = 1
+            WHERE i.group_id = ? AND i.active = 1 AND i.auth_source = 'pin'
             ORDER BY i.public_code
             """,
             (group_id,),

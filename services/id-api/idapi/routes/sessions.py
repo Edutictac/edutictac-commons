@@ -143,7 +143,7 @@ def student_login(payload: StudentAuthIn, request: Request, response: Response, 
             rows = conn.execute(
                 """
                 SELECT * FROM student_identities
-                WHERE group_id = ? AND public_code = ? AND active = 1
+                WHERE group_id = ? AND public_code = ? AND active = 1 AND auth_source = 'pin'
                 """,
                 (group_id, code),
             ).fetchall()
@@ -151,7 +151,7 @@ def student_login(payload: StudentAuthIn, request: Request, response: Response, 
             rows = conn.execute(
                 """
                 SELECT * FROM student_identities
-                WHERE public_code = ? AND active = 1
+                WHERE public_code = ? AND active = 1 AND auth_source = 'pin'
                 """,
                 (code,),
             ).fetchall()
@@ -237,6 +237,8 @@ def session_state(request: Request, c: Commons) -> dict[str, Any]:
         "display_name": None,
         "username": None,
         "public_code": None,
+        "login_name": None,
+        "auth_source": None,
     }
     oidc = c.auth.oidc_cookie(request)
     if oidc:
@@ -258,6 +260,8 @@ def session_state(request: Request, c: Commons) -> dict[str, Any]:
             "kind": "student",
             "role": "alumno",
             "public_code": student["public_code"],
+            "login_name": student.get("login_name"),
+            "auth_source": student.get("auth_source") or "pin",
         }
     else:
         state = anonymous
@@ -319,5 +323,11 @@ def internal_session_resolve(request: Request, response: Response, c: Commons = 
         }
     student = c.auth.current_identity(request)
     if student:
-        return {"kind": "student", "id": student["id"], "public_code": student["public_code"]}
+        return {
+            "kind": "student",
+            "id": student["id"],
+            "public_code": student["public_code"],
+            "login_name": student.get("login_name"),
+            "auth_source": student.get("auth_source") or "pin",
+        }
     return {"kind": "anonymous"}

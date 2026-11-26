@@ -242,8 +242,9 @@ class Auth:
         with self.db.connect() as conn:
             row = conn.execute(
                 """
-                SELECT i.* FROM student_sessions s
+                SELECT i.*, a.login_name FROM student_sessions s
                 JOIN student_identities i ON i.id = s.identity_id
+                LEFT JOIN student_accounts a ON a.id = i.account_id
                 WHERE s.token_hash = ? AND s.revoked_at IS NULL AND s.expires_at > ? AND i.active = 1
                 """,
                 (hash_token(str(cookie["sid"])), iso_now()),
@@ -264,18 +265,40 @@ class Auth:
             return None
         raise HTTPException(status_code=401, detail="student or teacher authentication required")
 
-    def set_student_session(self, response: Response, identity_id: str) -> str:
+    def set_student_session(
+        self,
+        response: Response,
+        identity_id: str,
+        *,
+        account_id: str | None = None,
+        auth_source: str = "pin",
+        client_ip: str | None = None,
+        client_mac: str | None = None,
+        ttl_days: float = SESSION_TTL_DAYS,
+    ) -> str:
         session_token = secrets.token_urlsafe(32)
         session_id = secrets.token_urlsafe(18)
         created_at = now_utc()
-        expires_at = created_at + timedelta(days=SESSION_TTL_DAYS)
+        expires_at = created_at + timedelta(days=ttl_days)
         with self.db.connect() as conn:
             conn.execute(
                 """
-                INSERT INTO student_sessions (id, identity_id, token_hash, created_at, expires_at)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO student_sessions
+                    (id, identity_id, account_id, auth_source, client_ip, client_mac,
+                     token_hash, created_at, expires_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (session_id, identity_id, hash_token(session_token), created_at.isoformat(), expires_at.isoformat()),
+                (
+                    session_id,
+                    identity_id,
+                    account_id,
+                    auth_source,
+                    client_ip,
+                    client_mac,
+                    hash_token(session_token),
+                    created_at.isoformat(),
+                    expires_at.isoformat(),
+                ),
             )
         response.set_cookie(
             SESSION_COOKIE,

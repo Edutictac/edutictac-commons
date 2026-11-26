@@ -167,8 +167,11 @@ Regles:
 - Índex únic `(group_id, account_id)` on `account_id` no siga NULL.
 - Es manté l'índex únic de `(group_id, public_code)` per a les files PIN.
 
-`public_code` i `pin_hash` poden ser NULL en files LliureX. Cal revisar tots
-els llocs que assumixen que sempre hi ha codi i PIN.
+`public_code` i `pin_hash` continuen sent NOT NULL. Per a les files LliureX es
+generen valors interns ocults (codi de 3 caràcters i PIN aleatori) que no es
+mostren ni es poden usar per a entrar: el login de codi+PIN filtra
+`auth_source='pin'` i les targetes/CSV també. Així no cal reconstruir la taula
+ni perdre les claus foranes existents.
 
 ### 6.3 `student_sessions`
 
@@ -309,6 +312,12 @@ S'han arrancat les dos VM de laboratori (`lliurex-profesor` 192.168.122.15 i
 
 Objectiu: tindre el model de comptes, identitats i sessions preparat, sense
 tocar encara el mapeig real d'Epoptes.
+
+> Fet (26-11-2026): migració 6 amb `student_accounts`, `account_id`,
+> `auth_source`, camps de client i sessions; login PIN, targetes, CSV i
+> regeneració filtrats per `auth_source='pin'`; proves de migració i de model.
+> Pendent per a fases posteriors: mostrar `login_name` a resultats/apps i
+> decidir el trasllat d'aules amb identitats LliureX.
 
 Tasques:
 

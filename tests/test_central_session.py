@@ -302,7 +302,8 @@ def test_internal_resolve_returns_the_stable_identity(internal):
     data = teacher.get('/api/internal/session/resolve', headers=app_headers()).json()
     assert data == {'kind': 'oidc', 'sub': 'person', 'role': 'profesor', 'display_name': 'Laia Ferrer'}
     pupil = student_client(internal)
-    assert pupil.get('/api/internal/session/resolve', headers=app_headers()).json() == {'kind': 'student', 'id': 'a', 'public_code': 'K7M'}
+    assert pupil.get('/api/internal/session/resolve', headers=app_headers()).json() == {
+        'kind': 'student', 'id': 'a', 'public_code': 'K7M', 'login_name': None, 'auth_source': 'pin'}
     with internal.get_conn() as db:
         db.execute("UPDATE student_sessions SET revoked_at = '2026'")
     assert pupil.get('/api/internal/session/resolve', headers=app_headers()).json() == {'kind': 'anonymous'}

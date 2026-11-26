@@ -61,6 +61,8 @@ def test_legacy_alpha_database_is_upgraded_without_losing_data(tmp_path, db_modu
     assert database.version() == 0
     assert database.migrate() == db_module.SCHEMA_VERSION
     assert {"avatar_icon"} <= columns(path, "student_identities")
+    assert {"account_id", "auth_source", "last_client_ip", "last_client_mac"} <= columns(path, "student_identities")
+    assert {"account_id", "auth_source", "client_ip", "client_mac"} <= columns(path, "student_sessions")
     assert {"assignment_id", "result_id"} <= columns(path, "scores")
     assert "launch_url" in columns(path, "activity_assignments")
     with database.connect() as conn:
@@ -127,9 +129,10 @@ def test_beta6_upgrade_adds_transfer_state_without_changing_existing_groups(tmp_
             VALUES ('existing','EXISTING','centre','teacher','2026','2026','Aula actual')""")
 
     assert database.version() == 3
-    assert database.migrate() == 5
+    assert database.migrate() == 6
     with database.connect() as conn:
         group = conn.execute("SELECT name,label FROM groups WHERE id='existing'").fetchone()
         assert (group['name'], group['label']) == ('EXISTING', 'Aula actual')
         assert conn.execute('SELECT COUNT(*) FROM group_transfer_state').fetchone()[0] == 0
-    assert database.migrate() == 5
+        assert conn.execute('SELECT COUNT(*) FROM student_accounts').fetchone()[0] == 0
+    assert database.migrate() == 6

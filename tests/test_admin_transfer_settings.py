@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "vendor"))
 sys.path.insert(0, str(ROOT))
 
 from idapi.app import create_app  # noqa: E402
-from idapi.db import Database, MIGRATIONS, NAMESPACE, apply_migrations  # noqa: E402
+from idapi.db import Database, MIGRATIONS, NAMESPACE, SCHEMA_VERSION, apply_migrations  # noqa: E402
 from idapi.settings import Settings  # noqa: E402
 
 
@@ -46,7 +46,7 @@ def test_beta63_database_upgrades_and_keeps_existing_group(tmp_path):
                         teacher_token="synthetic-teacher-token", cookie_secure=False)
     app = create_app(settings)
     with app.state.commons.connect() as conn:
-        assert database.version() == 5
+        assert database.version() == SCHEMA_VERSION
         assert conn.execute("SELECT name FROM groups WHERE id='existing'").fetchone()[0] == "Aula existent"
         assert conn.execute("SELECT enabled FROM classroom_transfer_settings WHERE id=1").fetchone()[0] == 1
 

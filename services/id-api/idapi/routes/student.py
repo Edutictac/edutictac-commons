@@ -30,7 +30,9 @@ def update_student_profile(payload: StudentProfileIn, request: Request, c: Commo
             (payload.avatar_icon, iso_now(), identity["id"]),
         )
         row = conn.execute(
-            "SELECT * FROM student_identities WHERE id = ? AND active = 1",
+            "SELECT i.*, a.login_name FROM student_identities i "
+            "LEFT JOIN student_accounts a ON a.id = i.account_id "
+            "WHERE i.id = ? AND i.active = 1",
             (identity["id"],),
         ).fetchone()
     if not row:

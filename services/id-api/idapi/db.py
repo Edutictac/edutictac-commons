@@ -282,12 +282,64 @@ def _classroom_transfer_settings(conn: sqlite3.Connection) -> None:
     )""")
 
 
+def _student_accounts(conn: sqlite3.Connection) -> None:
+    """Compte d'alumnat independent de l'aula i mètode d'accés.
+
+    Un compte pot tindre identitats en diverses aules. Les files antigues són
+    de codi+PIN i queden amb `auth_source='pin'` i `account_id=NULL`.
+    """
+    conn.execute("""CREATE TABLE IF NOT EXISTS student_accounts (
+        id TEXT PRIMARY KEY,
+        login_name TEXT NOT NULL UNIQUE,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )""")
+    identity_columns = _columns(conn, "student_identities")
+    if "account_id" not in identity_columns:
+        conn.execute(
+            "ALTER TABLE student_identities ADD COLUMN account_id TEXT "
+            "REFERENCES student_accounts(id) ON DELETE CASCADE"
+        )
+    if "auth_source" not in identity_columns:
+        conn.execute(
+            "ALTER TABLE student_identities ADD COLUMN auth_source TEXT NOT NULL "
+            "DEFAULT 'pin' CHECK(auth_source IN ('pin','lliurex'))"
+        )
+    if "last_client_ip" not in identity_columns:
+        conn.execute("ALTER TABLE student_identities ADD COLUMN last_client_ip TEXT")
+    if "last_client_mac" not in identity_columns:
+        conn.execute("ALTER TABLE student_identities ADD COLUMN last_client_mac TEXT")
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_identities_account_group "
+        "ON student_identities(group_id, account_id) WHERE account_id IS NOT NULL"
+    )
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_identities_account ON student_identities(account_id)")
+
+    session_columns = _columns(conn, "student_sessions")
+    if "account_id" not in session_columns:
+        conn.execute(
+            "ALTER TABLE student_sessions ADD COLUMN account_id TEXT "
+            "REFERENCES student_accounts(id) ON DELETE CASCADE"
+        )
+    if "auth_source" not in session_columns:
+        conn.execute(
+            "ALTER TABLE student_sessions ADD COLUMN auth_source TEXT NOT NULL "
+            "DEFAULT 'pin' CHECK(auth_source IN ('pin','lliurex'))"
+        )
+    if "client_ip" not in session_columns:
+        conn.execute("ALTER TABLE student_sessions ADD COLUMN client_ip TEXT")
+    if "client_mac" not in session_columns:
+        conn.execute("ALTER TABLE student_sessions ADD COLUMN client_mac TEXT")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_sessions_account ON student_sessions(account_id)")
+
+
 MIGRATIONS = [
     Migration(1, _baseline),
     Migration(2, _classroom_files),
     Migration(3, _group_labels),
     Migration(4, _classroom_transfer),
     Migration(5, _classroom_transfer_settings),
+    Migration(6, _student_accounts),
 ]
 SCHEMA_VERSION = MIGRATIONS[-1].version
 

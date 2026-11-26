@@ -218,10 +218,13 @@ def normalize_launch_url(raw: str) -> str:
 
 
 def public_identity(row: sqlite3.Row) -> dict[str, Any]:
+    keys = row.keys()
     return {
         "id": row["id"],
         "group_id": row["group_id"],
         "public_code": row["public_code"],
+        "login_name": row["login_name"] if "login_name" in keys else None,
+        "auth_source": row["auth_source"] if "auth_source" in keys else "pin",
         "avatar_icon": row["avatar_icon"],
         "active": bool(row["active"]),
         "created_at": row["created_at"],
@@ -263,9 +266,12 @@ def public_itinerary(row: sqlite3.Row, items: list[sqlite3.Row] | None = None, *
 
 def public_teacher_identity(row: sqlite3.Row) -> dict[str, Any]:
     """Credencial vista pel docent: mai inclou el PIN ni el seu resum."""
+    keys = row.keys()
     return {
         "id": row["id"],
         "public_code": row["public_code"],
+        "login_name": row["login_name"] if "login_name" in keys else None,
+        "auth_source": row["auth_source"] if "auth_source" in keys else "pin",
         "active": bool(row["active"]),
         "created_at": row["created_at"],
         "pin_rotated_at": row["pin_rotated_at"],
