@@ -26,6 +26,16 @@ Cada canvi funcional ha de deixar:
   equivalent);
 - cap secret, dada real o artefacte local en el repositori.
 
+## Accés de l'alumnat amb la sessió de LliureX — planificació
+
+Pla per fases per aprofitar la sessió local de LliureX (Identitat Digital)
+sense demanar ni guardar la contrasenya de la GVA. L'ordinador del professor
+fa de servidor i la via principal aprofita Epoptes (usuari i IP del client),
+sense instal·lar res als equips de l'alumnat; es manté codi públic + PIN com a
+alternativa i no requerix compatibilitat amb versions alpha anteriors.
+Encara no hi ha implementació. Vegeu
+[PLA-ACCES-ALUMNAT-LLIUREX.md](PLA-ACCES-ALUMNAT-LLIUREX.md).
+
 ## Trasllat xifrat d'aules — pla ajornat
 
 Per a centres amb instal·lacions en VLAN separades, es proposa exportar i

@@ -157,7 +157,9 @@ class GUI(amp.AMP):
     def command(self, handle, command):
         if command == 'large': return {'result':b'', 'filename':'/run/epoptes/untrusted'}
         uid='0' if handle.endswith('1234') else '1000'
-        return {'result':('uid='+uid+'\nmac=02:00:00:00:00:01\nhostname=pc1\nversion=1.0\n').encode(), 'filename':''}
+        user='root' if handle.endswith('1234') else 'alumnat'
+        ip='10.0.0.1' if handle.endswith('1234') else '10.0.0.2'
+        return {'result':('uid='+uid+'\nmac=02:00:00:00:00:01\nhostname=pc1\nversion=1.0\nuser='+user+'\nip='+ip+'\n').encode(), 'filename':''}
 f=protocol.ServerFactory();f.protocol=GUI
 reactor.listenUNIX(sys.argv[1], f)
 reactor.run()
@@ -173,7 +175,7 @@ def test_twisted_amp_interoperability_and_system_filter(tmp_path):
             time.sleep(.05)
         adapter = Epoptes(str(path))
         assert adapter.handles() == ['10.0.0.1:1234', '10.0.0.1:5678']
-        assert adapter.inventory() == [{'handle': '10.0.0.1:5678', 'mac': '02:00:00:00:00:01', 'uid': '1000', 'hostname': 'pc1', 'version': '1.0'}]
+        assert adapter.inventory() == [{'handle': '10.0.0.1:5678', 'mac': '02:00:00:00:00:01', 'uid': '1000', 'hostname': 'pc1', 'version': '1.0', 'user': 'alumnat', 'ip': '10.0.0.2'}]
         with pytest.raises(EpoptesError, match='large'):
             adapter._command('10.0.0.1:5678', 'large')
     finally:

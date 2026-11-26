@@ -4,6 +4,7 @@ Independent implementation of AMP framing (16-bit lengths, empty key ends box).
 No REST, root fallback, shell from callers, or access to response filenames.
 """
 from concurrent.futures import ThreadPoolExecutor
+from ipaddress import ip_address
 import socket
 import struct
 import time
@@ -123,9 +124,15 @@ class Epoptes:
                 info = dict(line.split('=', 1) for line in reader._command(handle, 'info').splitlines())
                 # System connections must NEVER be used for browser execution.
                 if int(info.get('uid', '0')) > 0:
+                    try:
+                        ip = str(ip_address(info.get('ip', '').strip()))
+                    except ValueError:
+                        ip = ''
                     return {'handle': handle, 'mac': info['mac'].lower(),
                             'uid': info['uid'], 'hostname': info['hostname'],
-                            'version': info.get('version', 'unknown')}
+                            'version': info.get('version', 'unknown'),
+                            'user': info.get('user', '').strip()[:128],
+                            'ip': ip}
             except (ValueError, KeyError, UnicodeError, EpoptesError):
                 return None  # Missing/invalid info is not readiness.
         with ThreadPoolExecutor(max_workers=8) as pool:
