@@ -61,6 +61,31 @@ El comandament crea un grup, assigna l'activitat demo i escriu un fitxer TSV de 
 
 Els PINs només es mostren just després de generar credencials. El CSV està pensat per exportar codis, però no inclou PINs.
 
+## Accés de l'alumnat amb LliureX (opcional)
+
+El centre pot activar un accés que aprofita la sessió de LliureX de l'equip de
+l'alumnat a través d'Epoptes. **No s'instal·la res en els equips de l'alumnat**;
+cal que tinguen el client d'Epoptes en marxa i que l'ordinador del professor
+tinga Epoptes i el pont de Commons preparat.
+
+Requisits:
+
+- Epoptes instal·lat i en marxa en l'ordinador del professor.
+- `epoptes-client` en marxa en la sessió gràfica de cada equip de l'alumnat.
+- El pont `edutictac-quiosc-epoptes.socket` preparat pel paquet.
+- El port del portal obert i el nom/IP del professor abastable per la LAN.
+- `EDUTICTAC_LLIUREX_LOGIN_ENABLED=1` només com a valor inicial; després mana
+  l'ajust persistent d'Administració.
+
+Activa'l en **Administració → Accés de l'alumnat amb LliureX**. La funció ve
+apagada per defecte. Si el pont no apareix, l'alumnat pot seguir entrant amb
+codi + PIN; no es perd cap dada.
+
+Límit: Epoptes no autentica. Per a avaluacions o dades sensibles, usa codi +
+PIN. Detalls tècnics, diagnòstic i permisos:
+[docs/LLIUREX-EPOPTES.md](docs/LLIUREX-EPOPTES.md) i
+[docs/PLA-ACCES-ALUMNAT-LLIUREX.md](docs/PLA-ACCES-ALUMNAT-LLIUREX.md).
+
 ## Secrets de producció
 
 El paquet genera secrets aleatoris i posa `EDUTICTAC_ENV=production`. Si

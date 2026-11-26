@@ -17,9 +17,10 @@ terminis de conservació i procediments d'atenció de drets.
 
 EduTicTac Commons és un conjunt d'eines educatives lliures i autoallotjables.
 Aquest stack conté el nucli: el portal (tauler docent i vista d'alumnat),
-l'`id-api` (credencial pseudònima) i, opcionalment, EduHoot, el catàleg de
-recursos (`recursos`/`recursos-api`) i Authentik com a proveïdor d'accés per
-al professorat i l'administració.
+l'`id-api` (credencial pseudònima o, si el centre ho activa, identificada amb
+la sessió de LliureX) i, opcionalment, EduHoot, el catàleg de recursos
+(`recursos`/`recursos-api`) i Authentik com a proveïdor d'accés per al
+professorat i l'administració.
 
 ## Identitat del professorat i de l'administració: Authentik
 
@@ -37,7 +38,8 @@ funcionant igual encara que Authentik no estiga configurat.
 
 ## Model de credencial: codi + PIN
 
-L'alumnat **no es registra amb la seua identitat real**. El professorat genera
+En el mode habitual, l'alumnat **no es registra amb la seua identitat real**.
+El professorat genera
 credencials formades per:
 
 - un **codi públic** de 3 caràcters (per exemple `K7P`, sense caràcters
@@ -48,6 +50,23 @@ Amb aquest codi + PIN l'alumnat pot participar en activitats, conservar progrés
 entre dispositius i aparéixer en rànquings. Tot això **sense** que el servidor
 conega el nom, el correu ni cap identificador institucional de l'alumne/a.
 
+## Accés amb la sessió de LliureX (opcional)
+
+El centre pot activar un accés addicional que aprofita la sessió de LliureX de
+l'ordinador de l'alumnat a través d'Epoptes. **No es demana ni es guarda la
+contrasenya de la GVA o d'Aules.** Commons rep el nom d'usuari local
+(`nomcogn1cogn2`) i el relaciona amb un compte intern. La funció està apagada
+per defecte i es pot desactivar des d'Administració.
+
+- No s'instal·la cap agent en els equips de l'alumnat.
+- Cal Epoptes en l'ordinador del professor i el client d'Epoptes en la sessió
+  de l'alumnat.
+- Si no hi ha Epoptes, la IP no és inequívoca o hi ha diverses sessions, es
+  torna al codi + PIN.
+- Epoptes **no és un proveïdor d'autenticació fort**: un alumne amb shell local
+  podria executar un client fals o manipular el camp `user`. Per a avaluacions
+  o dades sensibles, usa codi + PIN.
+
 ## Dades que es guarden
 
 ### `id-api` (base SQLite `data/id.db`)
@@ -55,8 +74,10 @@ conega el nom, el correu ni cap identificador institucional de l'alumne/a.
 | Dada | Contingut | Observacions |
 |---|---|---|
 | Grups | `id` opac, codi de grup (`G7F4K2`), etiqueta opcional, `tenant_id`, `created_by_teacher_id`, dates | El codi de grup és opac; l’etiqueta l’escriu el docent i no ha de contenir dades personals de l’alumnat |
-| Identitats | `id` opac, `public_code`, `pin_hash`, `active`, dates | **Mai** nom ni identificador d'alumne/a |
-| Sessions | `token_hash` (sha256), data d'expiració, `revoked_at` | La sessió no conté el codi en clar |
+| Identitats | `id` opac, `group_id`, `public_code`, `pin_hash`, `account_id`, `auth_source`, `last_client_ip/mac`, `active`, dates | En codi+PIN no hi ha nom; en LliureX, `account_id` apunta al compte i `auth_source` indica el mètode |
+| Comptes LliureX | `id` opac, `login_name` (nom d'usuari local), dates | Només si el centre activa l'accés; el nom d'usuari pot ser derivat del nom real |
+| Sessions | `token_hash` (sha256), `identity_id`, `account_id`, `auth_source`, `client_ip/mac`, data d'expiració, `revoked_at` | La sessió no conté el codi ni el PIN en clar |
+| Ajustos de funció | `feature_settings.lliurex_login_enabled`, dates i autor | Interruptor d'administració; no és una dada de l'alumnat |
 | Puntuacions | `app_id`, `activity_id`, `assignment_id`, `score`, metadades, data | Vinculades a la identitat pseudònima |
 | Assignacions | `app_id`, `activity_id`, `title`, `group_id`, `created_by_teacher_id` | Activitats proposades pel professorat |
 
@@ -84,14 +105,21 @@ centre.
 
 ## Dades que **no** es guarden
 
-El `id-api` no emmagatzema en cap moment:
+En el mode codi + PIN, el `id-api` no emmagatzema:
 
-- nom ni cognoms de l'alumnat;
+- nom complet ni cognoms de l'alumnat;
 - correu electrònic de l'alumnat;
+- contrasenya de la GVA o d'Aules;
 - identificadors institucionals (NIA, DNI, etc.);
 - data de naixement;
 - centre, curs ni aula reals (només el codi de grup opac);
 - cap relació automàtica entre l'alumne/a real i el codi pseudònim.
+
+En el mode LliureX, **sí que es guarda el nom d'usuari local** perquè és la
+clau de la sessió. Pot ser derivat del nom real. No es guarden la contrasenya,
+el NIA, la data de naixement ni el nom complet. La IP i la MAC es fan servir de
+manera transitòria per a mapejar el client; només es conserva l'última
+connexió si el centre ho necessita per a auditoria.
 
 Tampoc del professorat ni de l'administració: l'`id-api` no copia el nom,
 el correu ni els grups que gestiona Authentik; només guarda el `sub` opac i
@@ -117,7 +145,8 @@ exportacions ordinàries del grup no permeten recuperar els PIN.
 
 | Cookie | Ús | Caducitat | Propietats |
 |---|---|---|---|
-| `edutictac_id` | sessió de l'alumnat | 180 dies | `HttpOnly`, `SameSite=Lax`; `Secure` en HTTPS |
+| `edutictac_id` | sessió de l'alumnat | 180 dies en codi+PIN; 12 h en LliureX (límit del servidor) | `HttpOnly`, `SameSite=Lax`; `Secure` en HTTPS; cookie de sessió del navegador |
+| `edutictac_lliurex_pending` | estat temporal per a unir-se o triar aula | 5 minuts | `HttpOnly`, `SameSite=Lax`; `Secure` en HTTPS |
 | `edutictac_oidc` | sessió del professorat i administració | 12 hores | `HttpOnly`, `SameSite=Lax`; `Secure` en HTTPS; revocable al servidor |
 | `edutictac_teacher` | accés docent local (llegat) | 8 hores | `HttpOnly`, `SameSite=Lax`; `Secure` en HTTPS |
 
@@ -132,8 +161,13 @@ desplegament real s'ha d'usar HTTPS i cookies `Secure`.
 ## Mesures de seguretat
 
 - PIN amb hash PBKDF2-SHA256 + salt.
+- Accés LliureX: UID/IP/MAC del client d'Epoptes, una sola sessió per equip,
+  exclusió del propi servidor i de les connexions de sistema, limitació
+  d'intents, sessió de 12 h i funció apagada per defecte.
+- No es demana, transporta ni guarda la contrasenya de la GVA o d'Aules.
+- El codi + PIN continua disponible si Epoptes falla, és ambigu o l'equip no
+  es reconeix.
 - Cookies `HttpOnly`/`Secure`/`SameSite=Lax`.
-- Limitació d'intents (`rate limiting`) per adreça IP.
 - Revocació de credencials i de sessions.
 - Regeneració de PIN sense recuperar l'antic.
 - Connexió HTTPS en desplegament real.
@@ -147,9 +181,12 @@ desplegament real s'ha d'usar HTTPS i cookies `Secure`.
 
 | Element | Conservació per defecte |
 |---|---|
-| Sessions d'alumnat | 180 dies (renovables) |
+| Sessions d'alumnat (codi + PIN) | 180 dies (renovables) |
+| Sessions d'alumnat (LliureX) | 12 hores |
+| Comptes i identitats LliureX | mentre l'aula estiga activa o fins que el centre els elimine |
+| Última IP/MAC del client | opcional, només per a auditoria; no és un historial |
 | Sessions de professorat/administració | 12 hores; revocables |
-| PIN (hash) | mentre la identitat estiga activa |
+| PIN (hash) | mentre la identitat estiga activa; en LliureX és un PIN intern aleatori que no es mostra |
 | Còpies de seguretat | retenció 7 diàries / 4 setmanals / 6 mensuals |
 | Identitats i puntuacions | **a decidir pel centre** (vegeu `DIRECCIO-DPD.md`) |
 
@@ -159,7 +196,9 @@ s'hagen d'usar.
 
 ## Pseudonimització ≠ anonimat
 
-Aquest sistema fa **pseudonimització**, no anonimat absolut:
+### El mode codi + PIN
+
+Aquest mode fa **pseudonimització**, no anonimat absolut:
 
 - el professorat pot conéixer, **fora del sistema**, quina alumna o alumne
   correspon a cada codi (per exemple, en repartir les targetes);
@@ -169,6 +208,15 @@ Aquest sistema fa **pseudonimització**, no anonimat absolut:
 
 Per això aquesta documentació evita deliberadament el terme «anonimat» i parla
 de «codi pseudònim» i de «pseudonimització».
+
+### El mode LliureX no és pseudònim
+
+En el mode LliureX, el `login_name` és el nom d'usuari local de la ID
+(`nomcogn1cogn2`) i pot ser derivat del nom real. Per tant, **no es pot
+descriure com a pseudònim ni anònim**. El centre ha de tractar-lo com una dada
+personal identificativa, justificar la necessitat, informar les famílies si
+escau i limitar-ne la conservació. Si l'activitat no necessita identificar
+l'alumne/a, usa codi + PIN.
 
 ## Analítica i serveis de tercers
 
@@ -182,21 +230,36 @@ d'actualitzar aquesta documentació i la fitxa `DIRECCIO-DPD.md`.
 
 ## Drets i eliminació
 
-El stack no coneix la identitat real de l'alumnat. Per això, qualsevol petició
-d'accés, rectificació o eliminació s'ha de gestionar des de la correspondència
-que conserve el centre entre alumne/a real i codi pseudònim, si existeix.
+En el mode codi + PIN, el stack no coneix la identitat real de l'alumnat. En
+el mode LliureX, coneix el nom d'usuari local, que pot ser derivat del nom real.
+Per això, qualsevol petició d'accés, rectificació o eliminació s'ha de gestionar
+des de la correspondència que conserve el centre entre alumne/a real i codi o
+nom d'usuari local, si existeix.
 
-Operativament, el professorat pot revocar credencials i regenerar PINs des del
-tauler. La supressió completa de dades d'un grup o d'un pilot s'ha de fer amb
-un procediment del centre, després de comprovar si cal conservar evidències o
-resultats educatius.
+Operativament, el professorat pot revocar credencials, regenerar PINs i
+revocar identitats LliureX des del tauler. L'administració pot desactivar
+l'accés amb LliureX sense esborrar res.
+
+La supressió completa de dades d'un grup o d'un pilot s'ha de fer amb un
+procediment del centre, després de comprovar si cal conservar evidències o
+resultats educatius. En el mode LliureX, l'eliminació completa del compte
+(`student_accounts`) encara no té un botó propi: el centre pot fer-la en una
+finestra de manteniment, amb còpia prèvia, per exemple:
+
+```bash
+sqlite3 data/id.db "DELETE FROM student_accounts WHERE login_name='nomcogn1cogn2';"
+```
+
+L'operació elimina en cascada les identitats, sessions, puntuacions i fitxers
+associats a eixe compte. Cal registrar el procediment en la fitxa DPD i
+comprovar abans que no es tracta d'un compte compartit.
 
 ## Contacte i dades del centre
 
 Les dades d'ubicació del servidor, el responsable del tractament i el contacte
 de privacitat els ha de completar el centre en `DIRECCIO-DPD.md`.
 
-<!-- updated: 2026-09-19 -->
+<!-- updated: 2026-11-26 -->
 
 
 ### Tauler de l’alumnat en Vue

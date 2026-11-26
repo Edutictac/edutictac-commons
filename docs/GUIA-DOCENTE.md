@@ -11,7 +11,8 @@ para un grupo de alumnos.
 4. Comprueba que aparece el panel docente y tu identidad.
 
 El acceso docente utiliza Authentik. No es necesario crear una cuenta de
-Google. El alumnado utiliza sus credenciales pseudónimas de Commons.
+Google. El alumnado puede usar sus credenciales pseudónimas de Commons o,
+si el centro lo activa, entrar con la sesión de LliureX del equipo.
 
 ## 2. Preparar un grupo
 
@@ -29,6 +30,34 @@ solo se muestra al generarlo o regenerarlo; si se pierde, genera uno nuevo.
 
 El panel muestra hasta 20 aulas. Si tienes más, aparece un aviso con el total;
 las más antiguas no se listan en esa vista.
+
+## Acceso del alumnado con LliureX
+
+Si el centro lo activa, el alumnado puede entrar con la sesión de LliureX del
+equipo, sin escribir la contraseña de la GVA y sin que Commons la guarde. No
+se instala nada en los equipos del alumnado.
+
+En el panel del alumnado aparece el botón **Entrar con LliureX**:
+
+- Si el equipo y el aula se reconocen, entra directamente.
+- Si todavía no está en ninguna aula, pide el **código de aula**.
+- Si está en varias aulas, muestra un selector.
+- Si Epoptes no está disponible, el equipo no se reconoce o hay varias
+  sesiones, se sigue usando **código + PIN**.
+
+Desde **Credenciales** puedes copiar un **enlace de aula** y compartirlo con el
+alumnado. Al abrirlo en un equipo LliureX del centro, entra y se une al aula
+automáticamente. El enlace contiene el código del aula, no datos personales.
+
+En la lista de credenciales, las identidades LliureX muestran el nombre de
+usuario local en lugar del código interno. No se les puede regenerar el PIN;
+se pueden revocar como cualquier otra identidad. Los resultados y los archivos
+también muestran ese nombre de usuario.
+
+Importante: Epoptes no es una autenticación fuerte. Para evaluaciones o datos
+sensibles, usa **código + PIN**. Si el centro no activa esta función, todo
+sigue funcionando como antes.
+
 
 ## 3. Buscar actividades en Recursos
 
@@ -91,8 +120,9 @@ alumnado después de los pasos ordenados.
 
 ## 7. Qué hace el alumnado
 
-El alumno entra con su código y PIN y ve las actividades asignadas a su grupo.
-Puede abrir EduHoot, Play y los recursos compatibles desde su panel.
+El alumno entra con su código y PIN, o con su sesión de LliureX si el centro
+lo ha activado, y ve las actividades asignadas a su grupo. Puede abrir
+EduHoot, Play y los recursos compatibles desde su panel.
 
 Para los documentos privados:
 

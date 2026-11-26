@@ -14,9 +14,29 @@ del centre.
 - La puntuació o el progrés d'una activitat.
 - Una sessió tècnica perquè no calga introduir el PIN cada vegada.
 
-No es guarden el nom, el correu ni cap dada d'identificació de l'alumne/a dins
-del stack. El centre pot conservar, fora del sistema, la correspondència entre
-el codi i l'alumne/a si la necessita per a l'activitat educativa.
+En el mode habitual no es guarden el nom, el correu ni cap dada d'identificació
+de l'alumne/a dins del stack. El centre pot conservar, fora del sistema, la
+correspondència entre el codi i l'alumne/a si la necessita per a l'activitat
+educativa.
+
+Si el centre activa l'accés amb LliureX, es pot guardar el **nom d'usuari
+local** de la sessió de l'equip, que pot ser derivat del nom real. No es
+guarda la contrasenya de la GVA, el NIA, la data de naixement ni el nom complet.
+La IP i la MAC de l'equip només s'usen de manera transitòria per a reconéixer
+la sessió.
+
+## Accés amb la sessió de LliureX
+
+És una funció opcional. Si el centre l'activa, l'alumne/a pot entrar amb la
+sessió de LliureX de l'ordinador del centre, sense tornar a escriure la
+contrasenya de la GVA. Commons no rep ni guarda eixa contrasenya.
+
+- Es guarda el nom d'usuari local de LliureX, que pot ser derivat del nom real.
+- No es guarden el nom complet, el NIA, la data de naixement ni la contrasenya.
+- La IP i la MAC s'usen de manera transitòria per a reconéixer l'equip.
+- El codi + PIN continua disponible si no hi ha LliureX o no es reconeix
+  l'equip.
+- Per a avaluacions o dades sensibles, el centre ha d'usar codi + PIN.
 
 ## Què veuen els altres?
 
@@ -40,12 +60,13 @@ prova o pilot, el centre hauria d'indicar quan revisarà o eliminarà les dades.
 
 ## Dubtes o exercici de drets
 
-Com que EduTicTac no guarda el nom real de l'alumne/a, qualsevol petició sobre
-les dades s'ha de canalitzar a través del centre, que és qui pot saber quin codi
-correspon a cada alumne/a.
+Com que EduTicTac no guarda el nom complet de l'alumne/a, qualsevol petició
+sobre les dades s'ha de canalitzar a través del centre, que és qui pot saber
+quin codi o quin nom d'usuari local correspon a cada alumne/a. Si el centre ha
+activat l'accés amb LliureX, també ha d'indicar com eliminar eixe compte.
 
 ## Contacte
 
 Centre / persona de contacte: _______________________________________
 
-<!-- updated: 2026-09-15 -->
+<!-- updated: 2026-11-26 -->

@@ -63,6 +63,39 @@ Quiosc només es pot activar després de la [preparació d'Epoptes](quiosc-local
 en el servidor. Si hi ha equips amb sessions pendents de restaurar, primer
 cal resoldre-les. Una actualització conserva les ferramentes que ja utilitzes.
 
+## Accés de l'alumnat amb LliureX
+
+És una funció opcional per a centres on l'alumnat entra a LliureX amb la seua
+Identitat Digital i el professor té Epoptes en el seu ordinador. **No
+s'instal·la res en els equips de l'alumnat**: Commons aprofita el client
+d'Epoptes que ja està en marxa en la sessió de l'alumne/a.
+
+Al panell, en la secció **Accés de l'alumnat amb LliureX**:
+
+1. Comprova l'estat: ha d'indicar que el pont d'Epoptes està disponible.
+2. Marca **Permetre entrar amb la sessió de LliureX**.
+3. Prem **Guardar accés**. El canvi s'aplica sense reiniciar el stack.
+
+La funció ve **apagada per defecte**. Si el pont no apareix:
+
+```bash
+systemctl status edutictac-quiosc-epoptes.socket --no-pager
+ls -l /run/edutictac-quiosc-epoptes/epoptes.socket
+```
+
+Comprova que Epoptes està instal·lat i en marxa en l'ordinador del professor i
+que el paquet de Commons ha preparat el pont. Si falla, l'alumnat pot seguir
+entrant amb codi + PIN; no es perd cap dada. No hi ha un avís push específic:
+el panell mostra l'estat i el codi + PIN evita un fallo silenciós.
+
+Límit important: **Epoptes no autentica**. Un alumne amb shell local podria
+executar un client fals o manipular el nom d'usuari. Per a avaluacions o dades
+sensibles, usa codi + PIN. El docent pot revocar les identitats LliureX des
+del panell de credencials.
+
+Més detall: [pont d'Epoptes](LLIUREX-EPOPTES.md) i
+[pla d'accés](PLA-ACCES-ALUMNAT-LLIUREX.md).
+
 ## 2. Llegir l'"Estat operatiu del stack"
 
 Esta secció es carrega sola en entrar i es refresca després de cada acció.

@@ -18,8 +18,9 @@ Play i Moodle usen configuracions separades. Resultats, dependències Python i
 límits de la validació actual: [estabilització v2](docs/ESTABILITZACIO-V2.md).
 
 Stack Docker per a instal·lar les ferramentes d’EduTicTac al servidor del centre.
-El nucli incorpora aules, accés de l’alumnat amb codi i PIN, Rebost i fitxers
-d’aula. Administració permet triar Play, EduHoot, Banc, Blocs, Llibres i Quiosc.
+El nucli incorpora aules, accés de l’alumnat amb codi i PIN (o, si el centre
+l’activa, amb la sessió de LliureX), Rebost i fitxers d’aula. Administració
+permet triar Play, EduHoot, Banc, Blocs, Llibres i Quiosc.
 
 ## Instal·lació en un centre
 
@@ -271,6 +272,18 @@ Configuración local/SSH, permisos, pruebas y recuperación:
 Mode automàtic per al mateix ordinador Epoptes, amb permisos de la sessió
 LliureX i sense inventari docent: [preparació i validació](docs/quiosc-local.md).
 Implementat en proves; pendent de validar en una aula real.
+
+## Accés de l'alumnat amb LliureX (opcional)
+
+Aprofita la sessió de LliureX de l'equip de l'alumnat mitjançant Epoptes, sense
+instal·lar res en els seus equips ni demanar la contrasenya de la GVA. La
+funció ve apagada per defecte i es controla des d'Administració. El codi + PIN
+continua disponible si Epoptes falla o l'equip no es reconeix.
+
+Límit: Epoptes no autentica; per a avaluacions o dades sensibles, usa codi +
+PIN. Detalls operatius: [pont d'Epoptes](docs/LLIUREX-EPOPTES.md). Pla i
+privacitat: [pla d'accés](docs/PLA-ACCES-ALUMNAT-LLIUREX.md),
+[privacitat](docs/PRIVACITAT.md) i [fitxa DPD](docs/DIRECCIO-DPD.md).
 
 ## EduTicTac Rebost i Blocs
 

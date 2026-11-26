@@ -495,6 +495,13 @@ Criteri d'acceptació:
 
 Objectiu: deixar clar el model de confiança i els deures legals.
 
+> Fet (26-11-2026): actualitzats `PRIVACITAT.md`, `DIRECCIO-DPD.md`,
+> `security.md`, `GUIA-ADMIN.md`, `GUIA-DOCENTE.md`, `FAMILIES.md`,
+> `INSTALL-CENTRES.md`, `README.md`, `LLIUREX-EPOPTES.md` i la pàgina
+> `privacy.html`. El límit d'Epoptes, la conservació, l'eliminació de comptes
+> i el fallback codi + PIN queden documentats. L'avís de fallada és l'estat
+> del panell d'Administració; per a producció cal valorar monitoratge extern.
+
 Tasques:
 
 - Documentar el límit principal: **Epoptes no és un proveïdor

@@ -23,6 +23,9 @@ client d'Epoptes en marxa en la seua sessió gràfica.
 - El socket muntat en el contenidor `id-api`:
   `/run/edutictac-quiosc-epoptes/epoptes.socket`.
 - `EDUTICTAC_LLIUREX_LOGIN_ENABLED=1` o l'ajust activat des d'Administració.
+- `QUIOSC_SERVER_MACS` (o `EDUTICTAC_LLIUREX_SERVER_MACS`) amb les MAC dels
+  equips del professor. Si no hi són, el propi servidor es podria mapejar com
+  un equip d'alumnat.
 
 ## Unitats i rutes
 
@@ -74,6 +77,17 @@ connexions de sistema (`uid=0`, `user=root`) es descarten.
   client fals o manipular `user`. Per a avaluacions o dades sensibles, usar
   codi + PIN o el mode fort amb agent per equip (apèndix del pla).
 
+## Monitorització i avisos
+
+- El panell d'Administració mostra si el socket d'Epoptes està disponible. Si
+  no ho està, la funció queda en estat d'avís i l'alumnat pot usar codi + PIN.
+- No hi ha un avís push específic per a este pont. Per a monitorització
+  externa, comprova el socket, el servei i `/api/health` del portal.
+- Una fallada del pont no impedix entrar amb codi + PIN ni perd dades.
+
+Privacitat i límits: [PRIVACITAT.md](PRIVACITAT.md),
+[DIRECCIO-DPD.md](DIRECCIO-DPD.md) i [security.md](security.md).
+
 ## Quiosc i accés de l'alumnat
 
 Les dos funcions compartixen el pont, però no la sessió:
@@ -84,3 +98,16 @@ Les dos funcions compartixen el pont, però no la sessió:
 
 Desactivar Quiosc no desactiva el pont. Desactivar l'accés de l'alumnat no
 afecta Quiosc.
+
+## Enllaç d'aula
+
+El docent pot copiar des de **Credenciales** un enllaç amb el codi de l'aula:
+
+```text
+http://<portal>/student.html?join=GABCDE
+```
+
+En obrir-lo en un equip LliureX amb Epoptes, l'alumnat entra i s'uneix a l'aula
+automàticament. L'enllaç només conté el codi de l'aula, no dades personals. Si
+el reconeixement falla, es pot entrar amb codi + PIN. La pàgina neteja el
+paràmetre `join` de la URL després d'usar-lo.
