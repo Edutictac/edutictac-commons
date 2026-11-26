@@ -501,6 +501,8 @@ Tasques:
   - codi + PIN per a avaluacions;
   - mode fort amb agent per equip, si cal (apèndix).
 - CSRF, `SameSite`, comprovació d'origen i límits per IP/compte.
+- No exposar l'API d'identitat directament: `X-Real-IP` només es pot confiar
+  darrere de nginx; si l'API és accessible, rebutjar o no usar eixa capçalera.
 - TTL de sessió LliureX (12 h) i revocació; logout.
 - Auditar amb identificador pseudònim; no guardar noms ni dades de perfil.
 - Actualitzar privacitat:
