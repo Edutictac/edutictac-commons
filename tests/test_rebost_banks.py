@@ -56,6 +56,36 @@ def test_requires_session_and_is_announced(banks_api):
     assert [p['id'] for p in client.get('/api/assets/v1/banks').json()['providers']] == ['arasaac', 'wikimedia', 'met', 'openverse', 'icons', 'openverse-audio']
 
 
+def test_anonymous_search_when_enabled_but_saving_needs_session(monkeypatch, request):
+    monkeypatch.setenv('REBOST_BANKS_ANONYMOUS', '1')
+    module, client, _, routes, calls, banks = request.getfixturevalue('banks_api')
+    from fastapi.testclient import TestClient
+    import assets
+    anonymous = TestClient(module.app)
+    assert 'banks' in anonymous.get('/api/assets/v1/catalogs').json()['capabilities']
+    assert anonymous.get('/api/assets/v1/me').status_code == 401
+    routes['https://api.arasaac.org/api/pictograms/es/search/sol'] = j([{'_id': 7, 'keywords': [{'keyword': 'sol'}]}])
+    routes['https://static.arasaac.org/pictograms/7/7_300.png'] = httpx.Response(200, content=PNG)
+    assert anonymous.get('/api/assets/v1/banks').status_code == 200
+    found = anonymous.get('/api/assets/v1/banks/arasaac/search?q=sol').json()
+    assert anonymous.get(found['items'][0]['thumbnail_url']).content == PNG
+    # Guardar continua sent privat: sense sessió no es pot crear cap recurs.
+    assert anonymous.post('/api/assets/v1/items', content=PNG, headers={'content-type': 'image/png'}).status_code in (401, 403)
+    # Límit per IP sense sessió.
+    monkeypatch.setattr(assets, 'ANON_BANK_RATE_PER_IP', 3)
+    statuses = [anonymous.get('/api/assets/v1/banks').status_code for _ in range(4)]
+    assert statuses[-1] == 429
+    assert client.get('/api/assets/v1/banks').status_code == 200  # amb sessió, límit propi
+
+
+def test_anonymous_off_by_default(banks_api):
+    module, client, _, routes, calls, banks = banks_api
+    from fastapi.testclient import TestClient
+    anonymous = TestClient(module.app)
+    assert 'banks' not in anonymous.get('/api/assets/v1/catalogs').json()['capabilities']
+    assert anonymous.get('/api/assets/v1/banks').status_code == 401
+
+
 def test_arasaac_search_and_image(banks_api):
     module, client, _, routes, calls, banks = banks_api
     routes['https://api.arasaac.org/api/pictograms/ca/search/sol'] = j([{'_id': 7, 'keywords': [{'keyword': 'sol'}, {'keyword': 'astre'}]}, {'bad': 1}])
