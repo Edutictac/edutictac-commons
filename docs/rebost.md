@@ -127,6 +127,7 @@ Configuración en Compose:
 | `REBOST_PUBLIC_ORIGIN` | Opcional en acceso directo; origen público completo, sin ruta. Tras terminación TLS/proxy, configurarlo explícitamente para validar Origin sin confiar en cabeceras arbitrarias del cliente. |
 | `REBOST_MAX_BYTES` | Límite físico lógico global en bytes; predeterminado 2147483648. |
 | `REBOST_BANKS_ENABLED` | `1` activa los bancos externos consultados por el servidor (véase «Bancos externos»). Desactivado por defecto. |
+| `REBOST_BANKS_ANONYMOUS` | `1` (con `REBOST_BANKS_ENABLED=1`) permite buscar y previsualizar en los bancos sin sesión; guardar en el Rebost sigue pidiendo sesión. Límite de 60 peticiones/min por IP y 600/min en total sin sesión. Desactivado por defecto. |
 | `REBOST_DISK_RESERVE` | Espacio libre reservado, predeterminado 268435456. |
 
 Sin origen explícito se usa el origen de la petición tal como lo ve el servidor.

@@ -14,6 +14,7 @@ import re
 import secrets
 import shutil
 import threading
+import time
 import warnings
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
@@ -43,6 +44,9 @@ MAX_ITEMS = 200
 MAX_USER_BYTES = 100 * 1024 * 1024
 ID = re.compile(r"img-[a-f0-9]{64}\Z")
 _DECODERS = threading.BoundedSemaphore(2)
+# Peticions per minut a bancs sense sessió (cada cerca en fa ~6 + miniatures).
+ANON_BANK_RATE_PER_IP = 60
+ANON_BANK_RATE_GLOBAL = 600
 
 
 def timestamp():
@@ -148,6 +152,11 @@ class Library:
         # URL pública de l'API de bancs d'imatges (EduCrea). El selector la rep del servidor, de manera que
         # les aplicacions que l'incrusten (Llibres, Blocs) no necessiten cap configuració pròpia.
         self.banks = Banks() if os.environ.get("REBOST_BANKS_ENABLED", "") == "1" else None
+        # Cerca als bancs sense sessió (REBOST_BANKS_ANONYMOUS=1): només consultar i previsualitzar;
+        # guardar al Rebost continua demanant sessió. Límits propis per IP i globals.
+        self.banks_anonymous = bool(self.banks) and os.environ.get("REBOST_BANKS_ANONYMOUS", "") == "1"
+        self.anon_hits: dict[str, list[float]] = {}
+        self.anon_lock = threading.Lock()
         self.bank_search_url = os.environ.get("REBOST_BANK_SEARCH_URL", "").rstrip("/")
         if self.bank_search_url:
             parsed = urlsplit(self.bank_search_url)
@@ -326,6 +335,22 @@ class Library:
             self.write_provenance(db, asset_id, provenance)
             return self.metadata(self.row(db, owner, asset_id))
 
+    def anonymous_rate(self, request):
+        # Límit per a la cerca anònima: per IP real (X-Real-IP que fixa nginx) i un sostre global
+        # per si totes les peticions arriben amb la mateixa IP darrere d'un proxy.
+        from idapi.context import client_ip
+        now = time.monotonic()
+        with self.anon_lock:
+            for key, limit in ((f"ip:{client_ip(request)}", ANON_BANK_RATE_PER_IP), ("*", ANON_BANK_RATE_GLOBAL)):
+                recent = [stamp for stamp in self.anon_hits.get(key, []) if now - stamp < 60]
+                if len(recent) >= limit:
+                    fail(429, "bank_rate_limited")
+                self.anon_hits[key] = recent
+            for key in (f"ip:{client_ip(request)}", "*"):
+                self.anon_hits[key].append(now)
+            if len(self.anon_hits) > 5000:
+                self.anon_hits = {key: value for key, value in self.anon_hits.items() if value and now - value[-1] < 60}
+
     def bank_info(self):
         return {"bank_search_url": self.bank_search_url} if self.bank_search_url else {}
 
@@ -335,7 +360,8 @@ class Library:
         @router.get("/catalogs")
         def catalogs():
             return {
-                "capabilities": ["catalog", "scratch_catalog", "asset_families", *(["external_banks"] if self.bank_search_url else [])],
+                "capabilities": ["catalog", "scratch_catalog", "asset_families", *(["external_banks"] if self.bank_search_url else []),
+                                 *(["banks"] if self.banks_anonymous else [])],
                 "catalog_items": sum(item["metadata"]["collection"] == "catalog" for item in self.catalogue.items.values()),
                 "scratch_items": sum(item["metadata"]["collection"] == "scratch" for item in self.catalogue.items.values()),
                 "scratch_families": len(self.catalogue.families),
@@ -577,7 +603,13 @@ class Library:
         def bank_guard(request: Request):
             if not self.banks:
                 fail(404, "not_found")
-            owner = self.principal(request)
+            try:
+                owner = self.principal(request)
+            except HTTPException as exc:
+                if exc.status_code != 401 or not self.banks_anonymous:
+                    raise
+                self.anonymous_rate(request)
+                return
             try:
                 self.banks.rate(owner)
             except BankError as exc:
