@@ -53,7 +53,8 @@ def test_requires_session_and_is_announced(banks_api):
     assert anonymous.get('/api/assets/v1/banks').status_code == 401
     assert anonymous.get('/api/assets/v1/banks/arasaac/search?q=sol').status_code == 401
     assert calls == []  # sense sessió no hi ha cap petició de sortida
-    assert [p['id'] for p in client.get('/api/assets/v1/banks').json()['providers']] == ['arasaac', 'wikimedia', 'met', 'openverse', 'icons', 'openverse-audio']
+    assert [p['id'] for p in client.get('/api/assets/v1/banks').json()['providers']] == [
+        'arasaac', 'mulberry', 'inaturalist', 'wikimedia', 'met', 'openverse', 'icons', 'openverse-audio']
 
 
 def test_anonymous_search_when_enabled_but_saving_needs_session(monkeypatch, request):

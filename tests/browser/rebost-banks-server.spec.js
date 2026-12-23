@@ -10,6 +10,7 @@ const OGG = Buffer.concat([Buffer.from('OggS'), Buffer.alloc(64)]);
 const results = {icons: [{...item('icons', 'tabler:home', 'Home', 'MIT'), media_type: 'image/svg+xml'}],
   'openverse-audio': [{...item('openverse-audio', 'a1', 'Plof', 'CC BY 4.0'), kind: 'sound', thumbnail_url: '', media_type: 'audio/ogg'}],
   arasaac: [item('arasaac', 1, 'casa', 'CC BY-NC-SA 4.0')], wikimedia: [item('wikimedia', 10, 'casa blanca', 'CC BY-SA 4.0')],
+  mulberry: [{...item('mulberry', 687702, 'planta', 'CC BY-SA 4.0'), media_type: 'image/svg+xml'}], inaturalist: [item('inaturalist', 't51-2', 'Tomaquera', 'CC BY 4.0')],
   met: [], openverse: [item('openverse', 'o1', 'libre', 'CC BY 4.0'), item('openverse', 'o2', 'noncom', 'CC BY-NC 4.0')]};
 
 async function setup(page, {banks = true, session = true} = {}) {
@@ -26,7 +27,7 @@ async function setup(page, {banks = true, session = true} = {}) {
     if (path.endsWith('/banks')) return route.fulfill({json: {providers: Object.keys(results).map(id => ({id}))}});
     const search = /\/banks\/([a-z-]+)\/search$/.exec(path);
     if (search) return route.fulfill({json: {provider: search[1], license: 'x', license_url: '', commercial_use: true, items: results[search[1]]}});
-    if (/\/banks\/icons\/.*\/(thumbnail|content)$/.test(path)) return route.fulfill({contentType: 'image/svg+xml', body: SVG});
+    if (/\/banks\/(icons|mulberry)\/.*\/(thumbnail|content)$/.test(path)) return route.fulfill({contentType: 'image/svg+xml', body: SVG});
     if (/\/banks\/openverse-audio\/.*\/content$/.test(path)) return route.fulfill({contentType: 'audio/ogg', body: OGG});
     if (/\/banks\/.*\/(thumbnail|content)$/.test(path)) return route.fulfill({contentType: 'image/png', body: png});
     if (path.endsWith('/items') && request.method() === 'POST') { saves.push({...request.headers(), body: request.postDataBuffer()}); return route.fulfill({status: 201, json: {id: 'img-' + 'b'.repeat(64)}}); }
@@ -45,8 +46,9 @@ test('server banks: tab shown by the capability, searched same-origin, only anno
   await page.locator('#banksTab').click();
   await page.locator('#banks input[type=search]').fill('casa');
   await page.locator('#banks button[type=submit]').click();
-  await expect(page.locator('#banks .banks-title')).toHaveCount(6);
+  await expect(page.locator('#banks .banks-title')).toHaveCount(8);
   await expect(page.locator('#banks')).toContainText('casa blanca');
+  await expect(page.locator('#banks')).toContainText('Tomaquera');
   await expect(page.locator('#banks')).toContainText('libre');
   await expect(page.locator('#banks')).not.toContainText('noncom');
   expect(mock.seen.some(line => line.startsWith('GET /api/assets/v1/banks/wikimedia/search'))).toBe(true);

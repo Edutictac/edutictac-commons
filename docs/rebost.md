@@ -336,6 +336,10 @@ atributos; rechaza scripts, estilos, `use`, `image`, `foreignObject`, DOCTYPE y 
 lo rasteriza a PNG de 512 px al guardarlo: la biblioteca solo almacena imágenes ráster y Commons no necesita ninguna
 librería nativa (cairo).
 
+**Mulberry e iNaturalist.** Mulberry (pictogramas, CC BY-SA 4.0) también llega como SVG saneado y se rasteriza al
+guardarlo. iNaturalist (fotos de animales, plantas y hongos por su nombre común; CC0, CC BY y CC BY-SA) excluye las
+fotos de personas y no conserva lugar ni fecha.
+
 **Sonidos.** Openverse audio (Freesound y Wikimedia), solo CC0, CC BY y CC BY-SA, ≤120 s y ≤2 MiB, OGG/MP3/WAV
 comprobados por firma; la descarga solo sigue anfitriones `freesound.org` y `wikimedia.org`. Los elementos llevan
 `kind: "sound"` y no tienen miniatura. La pestaña de bancos permite escucharlos y guardarlos como `type: sound`; el

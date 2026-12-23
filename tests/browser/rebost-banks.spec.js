@@ -9,6 +9,7 @@ const bankItem = (provider, id, title, license) => ({provider, id, title, keywor
 const results = {
   arasaac: [bankItem('arasaac', 1, 'casa', 'CC BY-NC-SA 4.0')],
   wikimedia: Array.from({length: 8}, (_, i) => bankItem('wikimedia', 10 + i, `casa ${i}`, 'CC BY-SA 4.0')),
+  mulberry: [], inaturalist: [],
   met: [], icons: [bankItem('icons', 'tabler:home', 'home', 'MIT')],
   openverse: [bankItem('openverse', 'o1', 'libre', 'CC BY 4.0'), bankItem('openverse', 'o2', 'noncomercial', 'CC BY-NC 4.0')],
 };
@@ -59,7 +60,7 @@ test('searches every bank at once, always shows ARASAAC with an NC label and fil
   await expect(page.locator('#grid')).toBeHidden();
   await page.locator('#banks input[type=search]').fill('casa');
   await page.locator('#banks button[type=submit]').click();
-  await expect(page.locator('#banks .banks-title')).toHaveCount(5);
+  await expect(page.locator('#banks .banks-title')).toHaveCount(7);
   await expect(page.locator('#banks .bank-card')).toHaveCount(1 + 6 + 1 + 1); // arasaac, 6 of 8, icons, openverse (NC item filtered)
   await expect(page.locator('#banks .bank-card', {hasText: 'casa'}).first().locator('.nc-badge')).toHaveText('NC');
   await expect(page.locator('#banks .bank-card', {hasText: 'noncomercial'})).toHaveCount(0);

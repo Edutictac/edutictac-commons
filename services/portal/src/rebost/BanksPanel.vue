@@ -10,7 +10,8 @@ const base = props.base.replace(/\/$/, '');
 // `server`: Commons searches the banks itself (same origin, same session). Otherwise EduCrea answers (legacy mode).
 const prefix = props.server ? '/api/assets/v1/banks' : '/api/image-banks';
 const BANKS = [
-  {id: 'arasaac', name: 'ARASAAC', nc: true}, {id: 'wikimedia', name: 'Wikimedia Commons'}, {id: 'met', name: 'The Met'},
+  {id: 'arasaac', name: 'ARASAAC', nc: true}, {id: 'mulberry', name: 'Mulberry'}, {id: 'wikimedia', name: 'Wikimedia Commons'},
+  {id: 'inaturalist', name: 'iNaturalist'}, {id: 'met', name: 'The Met'},
   {id: 'icons', name: 'Iconos y emojis'}, {id: 'openverse', name: 'Openverse'},
   {id: 'openverse-audio', name: 'Openverse (sonidos)', sound: true},
 ];
