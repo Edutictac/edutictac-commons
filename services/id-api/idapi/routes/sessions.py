@@ -84,7 +84,7 @@ async def oidc_callback(request: Request, c: Commons = Depends(commons)):
         )
     except Exception as exc:
         # No s'exposen al navegador ni les respostes del proveïdor ni els testimonis.
-        c.logger.exception("OIDC authentication failed: %s", type(exc).__name__)
+        c.logger.error("OIDC authentication failed: %s", type(exc).__name__)
         raise HTTPException(status_code=401, detail="OIDC authentication failed") from exc
     claims = token.get("userinfo") or {}
     if not isinstance(claims, dict) or not claims.get("sub"):

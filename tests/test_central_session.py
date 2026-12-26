@@ -329,3 +329,18 @@ def test_admin_proxy_is_limited_to_local_tailnet_and_tunnel():
     assert 'respond @restricted_admin "Forbidden" 403' in caddy
     portal = (Path(__file__).parents[1] / 'services/portal/nginx/default.conf').read_text()
     assert 'location /admin/' in portal
+
+
+def test_oidc_error_logs_only_the_error_type(module, monkeypatch, caplog):
+    from types import SimpleNamespace
+
+    async def unavailable(*args, **kwargs):
+        raise ValueError('synthetic-provider-detail')
+
+    provider = SimpleNamespace(authorize_access_token=unavailable)
+    monkeypatch.setattr(module.commons, 'oauth', SimpleNamespace(authentik=provider))
+    response = TestClient(module.app).get('/api/auth/oidc/callback')
+    assert response.status_code == 401
+    assert 'ValueError' in caplog.text
+    assert 'synthetic-provider-detail' not in caplog.text
+    assert 'synthetic-provider-detail' not in response.text
