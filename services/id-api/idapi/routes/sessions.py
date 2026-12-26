@@ -201,7 +201,7 @@ def logout(request: Request, response: Response, c: Commons = Depends(commons)) 
 
 def display_name(oidc: dict[str, Any]) -> str:
     name = str(oidc.get("name") or "").strip()
-    if name:
+    if name and "@" not in name:
         return name
     username = str(oidc.get("username") or "").strip()
     # Si Authentik no envia nom d'usuari, la galeta pot portar el correu.

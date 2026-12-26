@@ -344,3 +344,12 @@ def test_oidc_error_logs_only_the_error_type(module, monkeypatch, caplog):
     assert 'ValueError' in caplog.text
     assert 'synthetic-provider-detail' not in caplog.text
     assert 'synthetic-provider-detail' not in response.text
+
+
+def test_central_display_name_skips_email_in_name_claim(internal):
+    teacher = oidc_client(internal, {'name': 'contact@example.test', 'preferred_username': 'docent'})
+    session = teacher.get('/api/auth/session').json()
+    assert session['display_name'] == 'docent'
+    assert '@' not in repr(session)
+    resolved = teacher.get('/api/internal/session/resolve', headers=app_headers()).json()
+    assert '@' not in repr(resolved)
