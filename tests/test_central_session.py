@@ -353,3 +353,13 @@ def test_central_display_name_skips_email_in_name_claim(internal):
     assert '@' not in repr(session)
     resolved = teacher.get('/api/internal/session/resolve', headers=app_headers()).json()
     assert '@' not in repr(resolved)
+
+
+def test_personal_responses_prevent_storage(module):
+    teacher = oidc_client(module, {'name': 'Docent'})
+    pupil = student_client(module)
+    for client, path in [(teacher, '/api/auth/me'), (teacher, '/api/teacher/summary'),
+                         (pupil, '/api/auth/me')]:
+        response = client.get(path)
+        assert response.status_code == 200
+        assert 'no-store' in response.headers.get('cache-control', '')

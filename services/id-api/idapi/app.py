@@ -66,7 +66,7 @@ def install_library(app: FastAPI, c: Commons) -> None:
                   c.settings.token_for_app("recursos"), moderated_group_access)
 
     @app.middleware("http")
-    async def rebost_private_headers(request: Request, call_next):
+    async def private_headers(request: Request, call_next):
         response = await call_next(request)
         path = request.url.path
         if (path.startswith(("/api/assets/v1/", "/api/student/group-files", "/api/admin/files/"))
@@ -76,6 +76,8 @@ def install_library(app: FastAPI, c: Commons) -> None:
             response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
             response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
             response.headers["Referrer-Policy"] = "no-referrer"
+        if path.startswith("/api/"):
+            response.headers.setdefault("Cache-Control", "private, no-store")
         return response
 
 
