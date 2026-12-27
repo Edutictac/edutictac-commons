@@ -48,6 +48,11 @@ def verify_pin(pin: str, encoded: str) -> bool:
         return False
 
 
+def absent_pin_hash(iterations: int) -> str:
+    """Resum que no correspon a cap PIN; comprovar-lo costa igual que un de real."""
+    return f"pbkdf2_sha256${iterations}${'0' * 32}${'0' * 64}"
+
+
 def normalize_code(raw: str) -> str:
     code = (raw or "").strip().upper()
     if not CODE_RE.fullmatch(code):

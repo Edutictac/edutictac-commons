@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 
 from ..auth import oidc_identity
-from ..context import Commons, client_ip, commons
+from ..context import Commons, client_ip, client_network, commons
 from ..db import iso_now
 from ..models import StudentAuthIn, TeacherLoginIn, public_identity
 from ..origins import origin_allowed, same_host, url_origin
@@ -18,6 +18,7 @@ from ..security import (
     OIDC_COOKIE,
     SESSION_COOKIE,
     TEACHER_COOKIE,
+    absent_pin_hash,
     hash_token,
     normalize_code,
     validate_pin,
@@ -136,7 +137,8 @@ def student_login(payload: StudentAuthIn, request: Request, response: Response, 
     code = normalize_code(payload.public_code)
     pin = validate_pin(payload.pin)
     group_id = (payload.group_id or "").strip()
-    if c.rate_limited(f"{client_ip(request)}:{group_id}:{code}"):
+    network = client_network(request)
+    if c.login_failures.blocked(network) or c.rate_limited(f"{client_ip(request)}:{group_id}:{code}"):
         raise HTTPException(status_code=429, detail="too many attempts")
     with c.connect() as conn:
         if group_id:
@@ -156,7 +158,11 @@ def student_login(payload: StudentAuthIn, request: Request, response: Response, 
                 (code,),
             ).fetchall()
     matches = [row for row in rows if verify_pin(pin, row["pin_hash"])]
+    if not rows:
+        # El temps de resposta no ha de dir si el codi existix.
+        verify_pin(pin, absent_pin_hash(c.settings.pin_hash_iterations))
     if len(matches) != 1:
+        c.login_failures(network)
         raise HTTPException(status_code=401, detail="invalid code or PIN")
     row = matches[0]
     c.auth.set_student_session(response, row["id"])

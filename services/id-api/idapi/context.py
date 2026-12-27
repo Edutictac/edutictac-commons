@@ -8,6 +8,7 @@ import ipaddress
 import logging
 import secrets
 import sqlite3
+import time
 from datetime import timedelta
 from typing import Any
 
@@ -30,6 +31,20 @@ from .settings import Settings
 
 RATE_WINDOW = 60
 RATE_MAX = 12
+# Entrades fallides amb codi i PIN des d'una mateixa connexió, siga quin siga el codi.
+# És ample perquè un centre sencer pot eixir per una sola IP.
+LOGIN_FAILURES_WINDOW = 10 * 60
+LOGIN_FAILURES_MAX = 120
+
+
+class FailureLimiter(RateLimiter):
+    """Compta només els intents que han fallat: cridar-lo n'apunta un."""
+
+    def blocked(self, key: str) -> bool:
+        now = time.monotonic()
+        with self._lock:
+            recent = [hit for hit in self._hits.get(key, ()) if now - hit <= self.window_seconds]
+        return len(recent) >= self.max_calls
 
 
 class Commons:
@@ -40,6 +55,7 @@ class Commons:
         self.auth = Auth(settings, self.cookies, self.db)
         self.oauth: OAuth = build_oauth(settings)
         self.rate_limiter = RateLimiter(max_calls=RATE_MAX, window_seconds=RATE_WINDOW)
+        self.login_failures = FailureLimiter(max_calls=LOGIN_FAILURES_MAX, window_seconds=LOGIN_FAILURES_WINDOW)
         self.logger = logging.getLogger("edutictac.id.oidc")
         # El Rebost s'instal·la amb les extensions; necessita les regles
         # d'identitat ja creades.
@@ -134,3 +150,20 @@ def client_ip(request: Request) -> str:
             return peer
         return forwarded
     return peer
+
+
+def client_network(request: Request) -> str:
+    """Connexió del client per als límits: la IPv4, o la xarxa /64 si és IPv6.
+
+    En IPv6 cada equip disposa d'una /64 sencera i pot canviar d'adreça a voluntat.
+    """
+    ip = client_ip(request)
+    try:
+        address = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if address.version == 4:
+        return ip
+    if address.ipv4_mapped:
+        return str(address.ipv4_mapped)
+    return str(ipaddress.ip_network((address.packed, 64), strict=False))
