@@ -146,6 +146,11 @@ class Auth:
         session = self.oidc_cookie(request)
         return bool(session and session.get("role") == "administrador")
 
+    def oidc_admin_id(self, request: Request) -> str | None:
+        """Qui administra, o None: la sessió es pot revocar entre les dos lectures."""
+        session = self.oidc_cookie(request) if self.is_oidc_admin(request) else None
+        return str(session["id"]) if session else None
+
     # --- Docents ----------------------------------------------------------
 
     def require_teacher(self, request: Request) -> str:

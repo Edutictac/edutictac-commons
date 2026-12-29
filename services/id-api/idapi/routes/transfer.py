@@ -68,9 +68,10 @@ def transfer_settings(c: Commons) -> dict[str, Any]:
 
 
 def require_admin(c: Commons, request: Request) -> str:
-    if not c.auth.is_oidc_admin(request):
+    actor = c.auth.oidc_admin_id(request)
+    if not actor:
         raise HTTPException(403, "administrator required")
-    return str(c.auth.oidc_cookie(request)["id"])
+    return actor
 
 
 @router.get("/api/admin/transfer/settings")

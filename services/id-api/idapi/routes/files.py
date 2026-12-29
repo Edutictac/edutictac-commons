@@ -32,8 +32,9 @@ class FileSettings(BaseModel):
 
 
 def require_admin(c, request):
-    if not c.auth.is_oidc_admin(request):fail(403,'administrator_required')
-    return str(c.auth.oidc_cookie(request)['id'])
+    actor = c.auth.oidc_admin_id(request)
+    if not actor:fail(403,'administrator_required')
+    return actor
 
 
 def settings_report(c):
