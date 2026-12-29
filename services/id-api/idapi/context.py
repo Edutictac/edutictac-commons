@@ -72,6 +72,27 @@ class Commons:
     def hash_pin(self, pin: str) -> str:
         return hash_pin(pin, self.settings.pin_hash_iterations)
 
+    def purge_expired(self, conn: sqlite3.Connection) -> None:
+        """Esborra sessions docents i testimonis de llançament caducats.
+
+        De cada alumne i activitat es conserva l'últim testimoni, encara que haja
+        caducat: el tauler el consulta per a saber si l'activitat s'ha començat.
+        """
+        now = iso_now()
+        conn.execute("DELETE FROM oidc_sessions WHERE expires_at <= ?", (now,))
+        conn.execute(
+            """
+            DELETE FROM app_launch_tokens
+            WHERE expires_at <= ? AND id NOT IN (
+                SELECT id FROM (
+                    SELECT id, MAX(created_at) FROM app_launch_tokens
+                    GROUP BY identity_id, assignment_id
+                )
+            )
+            """,
+            (now,),
+        )
+
     def oidc_pseudonym(self, subject: str) -> str:
         return hmac.new(
             self.settings.session_secret.encode(),
@@ -94,7 +115,7 @@ class Commons:
         created_at = now_utc()
         expires_at = created_at + timedelta(seconds=OIDC_SESSION_TTL_SECONDS)
         with self.connect() as conn:
-            conn.execute("DELETE FROM oidc_sessions WHERE expires_at <= ?", (iso_now(),))
+            self.purge_expired(conn)
             conn.execute(
                 """
                 INSERT INTO oidc_sessions
