@@ -3,6 +3,13 @@ import pytest
 from test_credentials_ui import api, live_teacher
 
 
+@pytest.fixture(autouse=True)
+def own_documents(api, monkeypatch):
+    """Ownership is covered in test_document_assignments; here every document is the teacher's."""
+    from idapi.routes import assignments
+    monkeypatch.setattr(assignments, 'require_owned_document', lambda *args: None)
+
+
 def test_assignments_remain_scoped_to_authorized_classrooms(api, monkeypatch):
     client, module, _ = api
     payload = {'group_id':'group', 'app_id':'resource', 'activity_id':'teacher-upload:document', 'title':'Document', 'launch_url':'http://example.test/documents/document'}

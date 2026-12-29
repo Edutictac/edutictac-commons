@@ -200,7 +200,14 @@ def normalize_app_id(raw: str) -> str:
     return app_id
 
 
+DOCUMENT_PREFIX = "teacher-upload:"
+DOCUMENT_ACTIVITY_RE = re.compile(rf"{DOCUMENT_PREFIX}[A-Za-z0-9_-]{{1,64}}")
+
+
 def normalize_activity_id(raw: str) -> str:
+    # El Banc distingix majúscules en els documents: el seu identificador no es toca.
+    if DOCUMENT_ACTIVITY_RE.fullmatch((raw or "").strip()):
+        return raw.strip()
     activity_id = re.sub(r"[^a-z0-9_.:-]+", "-", (raw or "").lower()).strip("-")[:128]
     if not activity_id:
         raise HTTPException(status_code=400, detail="invalid activity_id")

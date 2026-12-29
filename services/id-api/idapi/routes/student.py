@@ -6,11 +6,11 @@ import secrets
 from datetime import datetime, timedelta
 from typing import Any
 
-import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from ..context import Commons, commons
 from ..db import iso_now, now_utc
+from ..documents import assigned_document, is_document
 from ..models import LaunchTokenIn, StudentProfileIn, public_assignment, public_identity
 from ..security import LAUNCH_TOKEN_TTL_SECONDS, hash_token
 
@@ -150,7 +150,7 @@ def student_document_resource(assignment_id: str, launch_token: str, request: Re
     with c.connect() as conn:
         row = conn.execute(
             """
-            SELECT t.*, a.group_id, a.active AS assignment_active, i.active AS identity_active
+            SELECT t.*, a.group_id, a.launch_url, a.created_by_teacher_id, a.active AS assignment_active, i.active AS identity_active
             FROM app_launch_tokens t
             JOIN activity_assignments a ON a.id = t.assignment_id
             JOIN student_identities i ON i.id = t.identity_id
@@ -162,8 +162,7 @@ def student_document_resource(assignment_id: str, launch_token: str, request: Re
     if (
         not row
         or row["identity_id"] != identity["id"]
-        or row["app_id"] != "resource"
-        or not row["activity_id"].startswith("teacher-upload:")
+        or not is_document(row["app_id"], row["activity_id"])
         or row["consumed_at"]
         or expires_at <= now
         or not row["assignment_active"]
@@ -172,20 +171,7 @@ def student_document_resource(assignment_id: str, launch_token: str, request: Re
     ):
         raise HTTPException(status_code=401, detail="invalid launch token")
 
-    document_id = row["activity_id"][len("teacher-upload:"):]
-    try:
-        upstream = httpx.get(
-            f"{c.settings.resources_api_url}/api/documents/{document_id}/download",
-            headers={"Authorization": f"Bearer {c.settings.token_for_app('recursos')}"},
-            timeout=30,
-        )
-    except httpx.HTTPError as exc:
-        c.logger.exception("resources document proxy failed")
-        raise HTTPException(status_code=502, detail="document service unavailable") from exc
-    if upstream.status_code == 404:
-        raise HTTPException(status_code=404, detail="document not found")
-    if upstream.status_code >= 400:
-        raise HTTPException(status_code=502, detail="document service rejected the request")
+    upstream = assigned_document(c, row)
     with c.connect() as conn:
         conn.execute(
             "UPDATE app_launch_tokens SET consumed_at = ? WHERE id = ?",

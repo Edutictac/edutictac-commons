@@ -156,6 +156,14 @@ expone un buscador del catálogo. El flujo local es:
 5. otros proveedores quedan preparados para asignación, pero no generan
    resultados hasta que exista un adaptador de lanzamiento y reporte.
 
+Los documentos que sube cada docente (`teacher-upload`) son privados. Commons
+conserva su identificador tal cual, porque el Banco distingue mayúsculas, y
+pregunta a `GET /api/internal/documents/{id}` quién lo subió: solo esa persona
+puede asignarlo y se vuelve a comprobar cada vez que el alumnado lo abre desde
+su aula. Los demás recursos del catálogo son públicos y no pasan por esta
+comprobación. Requiere una versión del Banco con esa ruta; sin ella, los
+documentos no se pueden asignar ni abrir.
+
 Este flujo no convierte aún a Recursos en el visor canónico. La URL pública de
 Play continúa siendo la de reproducción hasta activar y probar el enlace de
 producción de Recursos.

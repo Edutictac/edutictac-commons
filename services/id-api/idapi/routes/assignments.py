@@ -14,6 +14,7 @@ from fastapi.responses import PlainTextResponse
 from ..context import Commons, commons
 from ..access import member_of, teacher_params
 from ..db import iso_now
+from ..documents import document_id, is_document, require_owned_document
 from ..models import (
     ActivityAssignmentIn,
     normalize_activity_id,
@@ -59,6 +60,8 @@ def create_activity_assignment(payload: ActivityAssignmentIn, request: Request, 
         ).fetchone()
         if not group:
             raise HTTPException(status_code=404, detail="group not found")
+        if is_document(app_id, activity_id):
+            require_owned_document(c, document_id(activity_id), teacher_id)
         conn.execute(
             """
             INSERT INTO activity_assignments

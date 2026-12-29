@@ -72,16 +72,23 @@ class Commons:
     def hash_pin(self, pin: str) -> str:
         return hash_pin(pin, self.settings.pin_hash_iterations)
 
+    def oidc_pseudonym(self, subject: str) -> str:
+        return hmac.new(
+            self.settings.session_secret.encode(),
+            f"{self.settings.oidc_issuer_url}:{subject}".encode(),
+            hashlib.sha256,
+        ).hexdigest()[:20]
+
+    def oidc_teacher_id(self, subject: str) -> str:
+        """Identificador docent de Commons per a un `sub` d'Authentik, que és el que guarda el Banc."""
+        return f"oidc:{self.oidc_pseudonym(subject)}"
+
     def set_oidc_cookie(self, response: Response, claims: dict[str, Any], role: str) -> None:
         # El subjecte és opac i propi del proveïdor. Basta per a relacionar
         # registres de Commons sense copiar dades de perfil.
         issuer = self.settings.oidc_issuer_url
         subject = str(claims.get("sub", ""))
-        pseudonym = hmac.new(
-            self.settings.session_secret.encode(),
-            f"{issuer}:{subject}".encode(),
-            hashlib.sha256,
-        ).hexdigest()[:20]
+        pseudonym = self.oidc_pseudonym(subject)
         rebost_sid = self.rebost.issue_oidc(issuer, subject)
         session_token = secrets.token_urlsafe(32)
         created_at = now_utc()
